@@ -284,6 +284,10 @@ body,article,dialog,input,select,button,details,.bar,td span,td button{
   article.guest-card .links{justify-content:center;margin:8px 0 0;gap:10px}
   article.guest-card .links:empty{display:none}
 }
+@media(max-width:760px){
+  .tools #edit{grid-column:1/-1;width:100%;justify-self:stretch;display:block;text-align:center}
+  .tools #edit[hidden]{display:none}
+}
 @media(max-width:370px){
   .tools{grid-template-columns:minmax(0,1fr)}
   .tools input,.tools select{grid-column:1}
@@ -530,7 +534,7 @@ function render(){
   totals();
   $('fold').hidden=!tasks;
   $('edit').hidden=!API_URL;
-  $('edit').textContent=edit?'Вийти ('+(/^\d+$/.test(me)?'№'+me:me||'')+')':'Увійти';
+  $('edit').textContent=edit?'Вийти ('+memberNick(me||'')+')':'Увійти';
   $('logb').hidden=!edit;$('add').hidden=!edit;
   const s=$('s').value,q=$('q').value.toLowerCase();
   const cards=items.filter(x=>x.n.toLowerCase().includes(q))
@@ -692,8 +696,10 @@ $('fp').onsubmit=async e=>{
   busy(b,false);
 };
 
+const MEMBER_NICKS=["Кроля", "Руся", "Маша", "Маргарита", "Христя", "Сінко", "Ліза", "Марта", "Аскорбінкі", "Надя", "Тася", "христя.", "Влада", "Соля", "Яна", "Валерія", "Вімун", "Пінгвін", "Ляля", "Ваня", "Таббі", "Лі"];
+const memberNick=id=>/^\d+$/.test(String(id))?(MEMBER_NICKS[Number(id)-1]||'Учасник №'+id):String(id);
 const undoUserSelect=$('undo-user');
-for(let i=1;i<=25;i++){const o=document.createElement('option');o.value=String(i);o.textContent='Учасник №'+i;undoUserSelect.append(o)}
+for(let i=1;i<=MEMBER_NICKS.length;i++){const o=document.createElement('option');o.value=String(i);o.textContent=memberNick(i);undoUserSelect.append(o)}
 undoUserSelect.insertAdjacentHTML('beforeend','<option value="адмін">Адміністратор</option>');
 $('logb').onclick=()=>{$('lerr').textContent='';$('bulk-undo').hidden=me!=='адмін';$('dl').showModal();showLog()};
 $('lc').onclick=()=>shut($('dl'));
@@ -727,7 +733,7 @@ function showLog(){
       const tr=el('tr');
       const what=a=='Новий тайтл'?a+': '+n:a=='Розділ'?'Створено розділ №'+c+': '+n:a+': '+n+(c!==''&&a!=='Розділи'?', розд. '+c:'')+(f?', '+f:'');
       const change=a=='Новий тайтл'||a=='Розділ'?'':a=='Розділи'?'додано розд. '+c+(String(c)!==String(nw)?'–'+nw:''):yn(o)+' → '+yn(nw);
-      tr.append(el('td',t),el('td',/^\d+$/.test(u)?'№'+u:u),el('td',what),el('td',change));
+      tr.append(el('td',t),el('td',memberNick(u)),el('td',what),el('td',change));
       const d=el('td');
       if(done){const b=el('button','Відкочено','undo-action is-done');b.type='button';b.disabled=true;d.append(b)}
       else if(me==='адмін'&&(a=='Завдання'||a=='Число'||a=='Статус'||a=='Розділ'||a=='Розділи'||a=='Новий тайтл'||a=='Редагування тайтлу')){
