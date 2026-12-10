@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Монрі: статистика розділів</title>
+<title>Монрінет: статистика і звітувашка</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&family=Unbounded:wght@600&display=swap">
 <style>
 :root{
@@ -205,6 +205,69 @@ body,article,dialog,input,select,button,details,.bar,td span,td button{
 #lg .undo-action.is-done{opacity:.6;cursor:default;border-style:dashed}
 #dl>.log-footer{margin:0;padding:12px 24px;background:var(--card);border-top:1px solid var(--line);flex:none}
 @media(max-width:760px){#dl{width:96vw;height:min(800px,92dvh);max-height:92dvh}#dl>h2{padding:20px 14px 12px;font-size:1.5rem}#bulk-undo{grid-template-columns:1fr 1fr;padding:10px 14px 14px;gap:8px}#bulk-undo label{grid-column:1/-1}#bulk-undo button{min-height:44px;height:auto}#lg{padding:0 12px}#lg table{min-width:720px}#dl>.log-footer{padding:10px 14px}}
+
+@media(max-width:760px){
+  html,body{width:100%;max-width:100%;overflow-x:clip}
+  main{width:100%;padding:16px 12px 30px}
+  .page-head{gap:10px;align-items:center}
+  .page-head h1{min-width:0;font-size:clamp(1.15rem,5vw,1.55rem);line-height:1.3}
+  .theme-toggle{width:44px;height:44px;min-width:44px}
+  .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .tools input,.tools select{grid-column:1/-1;width:100%;min-width:0;min-height:44px}
+  .tools button{width:100%;min-width:0;min-height:44px;white-space:normal;overflow-wrap:anywhere;padding:9px 7px}
+  #list{grid-template-columns:minmax(0,1fr);gap:12px}
+  article{min-width:0;padding:15px;border-radius:18px}
+  .top{min-width:0;gap:8px}
+  .top h2{min-width:0;overflow-wrap:anywhere}
+  .pc{flex-shrink:0;font-size:1rem}
+  .info{min-height:0}
+  .nums,.nums.stat{min-width:0;gap:7px}
+  .nums>*{min-width:0}
+  .nums input,.nums select{width:100%;min-width:0}
+  .addch{min-width:0;gap:8px}
+  .addch input{flex:0 0 70px;min-width:0}
+  .addch button{min-width:0;overflow-wrap:anywhere;min-height:44px}
+  article details{min-width:0}
+  article table{width:100%;table-layout:fixed;font-size:.78rem}
+  article th,article td{min-width:0;padding:5px 2px;overflow-wrap:anywhere}
+  article td button,article td span{min-height:40px}
+  dialog:not(#dl){width:calc(100vw - 24px);max-width:460px;max-height:calc(100dvh - 24px);padding:18px 15px;overscroll-behavior:contain}
+  dialog:not(#dl) .nums{grid-template-columns:repeat(3,minmax(0,1fr))}
+  dialog:not(#dl) .nums input{min-width:0}
+  dialog:not(#dl) .row{display:flex;flex-wrap:wrap;gap:8px}
+  dialog:not(#dl) .row button{flex:1 1 0;min-width:0}
+  #dl{width:calc(100vw - 16px);max-width:none;height:min(840px,calc(100dvh - 16px));max-height:calc(100dvh - 16px);border-radius:18px}
+  #dl>h2{font-size:clamp(1.4rem,6vw,1.75rem);padding:20px 12px 12px;text-align:center}
+  #dl #lerr{margin:0 14px}
+  #bulk-undo{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px 12px 14px}
+  #bulk-undo label{grid-column:1/-1;min-width:0}
+  #bulk-undo select{width:100%;min-width:0;min-height:44px}
+  #bulk-undo button{width:100%;min-width:0;min-height:48px;height:auto;padding:8px 6px;font-size:.83rem;line-height:1.3;white-space:normal}
+  #lg{overflow-y:auto;overflow-x:hidden;padding:0 12px;scrollbar-gutter:auto;overscroll-behavior:contain}
+  #lg table{display:block;width:100%;min-width:0;font-size:.84rem}
+  #lg tbody{display:block}
+  #lg tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px 12px;margin:0 0 10px;padding:12px;border:1px solid var(--line);border-radius:13px}
+  #lg tr:first-child{display:none}
+  #lg td{display:block;width:auto!important;min-width:0;padding:0;border:0;overflow-wrap:anywhere}
+  #lg td:nth-child(1){grid-column:1;grid-row:1;color:var(--mute);font-size:.77rem}
+  #lg td:nth-child(2){grid-column:2;grid-row:1;text-align:right;color:var(--mute);font-size:.77rem}
+  #lg td:nth-child(3){grid-column:1/-1;grid-row:2;font-weight:600}
+  #lg td:nth-child(4){grid-column:1/-1;grid-row:3;color:var(--mute)}
+  #lg td:nth-child(4):empty{display:none}
+  #lg td:nth-child(5){grid-column:1/-1;grid-row:4}
+  #lg .undo-action{min-height:44px;max-width:none;width:100%}
+  #dl>.log-footer{padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+  #dl>.log-footer button{min-height:44px}
+  #toast{width:max-content;max-width:calc(100vw - 24px);text-align:center;overflow-wrap:anywhere}
+}
+@media(max-width:370px){
+  .tools{grid-template-columns:minmax(0,1fr)}
+  .tools input,.tools select{grid-column:1}
+  #bulk-undo{grid-template-columns:minmax(0,1fr)}
+  #bulk-undo label{grid-column:1}
+  .nums label{font-size:.7rem}
+  .top h2{font-size:.91rem}
+}
 </style>
 </head>
 <body>
