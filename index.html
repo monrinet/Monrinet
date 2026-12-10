@@ -260,6 +260,16 @@ body,article,dialog,input,select,button,details,.bar,td span,td button{
   #dl>.log-footer button{min-height:44px}
   #toast{width:max-content;max-width:calc(100vw - 24px);text-align:center;overflow-wrap:anywhere}
 }
+@media(max-width:760px){
+  article.guest-card{align-items:stretch;text-align:center;gap:0;min-height:0}
+  article.guest-card .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:center;gap:10px;min-height:0}
+  article.guest-card .top h2{margin:0;text-align:center;line-height:1.35}
+  article.guest-card .pc{align-self:center;text-align:right}
+  article.guest-card .bar{width:100%;margin:16px 0 12px}
+  article.guest-card .info{margin:0;text-align:center;min-height:0;line-height:1.55}
+  article.guest-card .links{justify-content:center;margin:8px 0 0;gap:10px}
+  article.guest-card .links:empty{display:none}
+}
 @media(max-width:370px){
   .tools{grid-template-columns:minmax(0,1fr)}
   .tools input,.tools select{grid-column:1}
@@ -513,6 +523,7 @@ function render(){
     .sort((a,b)=>s=='n'?a.n.localeCompare(b.n,'uk'):(pct(a.tr,a.t)-pct(b.tr,b.t))*(s=='d'?-1:1))
     .map((x,idx)=>{
       const a=el('article'),top=el('div',null,'top'),bb=el('div',null,'bar'),l=el('div',null,'links');
+      a.classList.toggle('guest-card',!edit);
       a.style.setProperty('--i',Math.min(idx,12));
       top.append(el('h2',x.n),el('span',pct(x.tr,x.t)+'%','pc'));
       bar(bb,x.p,x.tr,x.t);
