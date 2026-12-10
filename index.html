@@ -93,6 +93,12 @@ td span.ok,td button.ok{background:var(--plum);border:1px solid var(--plum);colo
 .sound-option{display:flex;align-items:center;gap:10px;font-weight:600}.sound-option input{width:18px;height:18px;margin:0;accent-color:var(--plum)}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;width:min(420px,94vw);max-height:90vh;overflow:auto}
 dialog::backdrop{background:#180a10cc}
+/* Balanced login actions on desktop and mobile */
+#dp #fp{width:100%;min-width:0}
+#dp #fp .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;margin-top:16px}
+#dp #fp .row button{width:100%;min-width:0;min-height:44px;text-align:center}
+#dp #perr:empty{min-height:0;margin:0}
+
 label{display:block;margin:8px 0}
 label input,label select{display:block;width:100%}
 .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
@@ -411,6 +417,7 @@ let pw=null,me=null,edit=false,pending=0,chain=Promise.resolve();
 let animList=true,popKey=null,newKey=null;
 const opened=new Set();
 try{pw=sessionStorage.getItem('pw');me=sessionStorage.getItem('u')}catch(e){}
+if(me==='адмін'){pw=null;me=null;try{sessionStorage.removeItem('pw');sessionStorage.removeItem('u')}catch(e){}}
 edit=!!(pw&&me);
 
 function csv(t){
@@ -552,7 +559,7 @@ function render(){
       if(!edit)a.append(el('p',info(x),'info'));
       a.append(l);
       if(edit){
-      if(me==='адмін'){const eb=el('button','✎ Редагувати тайтл','edit-title');eb.type='button';eb.onclick=()=>openTitleEditor(x);a.append(eb)}
+      if(me==='Адмінікс'){const eb=el('button','✎ Редагувати тайтл','edit-title');eb.type='button';eb.onclick=()=>openTitleEditor(x);a.append(eb)}
       a.append(stat(x),nums(x));
     }
       const d=tasks&&todo(x);if(d)a.append(d);
@@ -700,11 +707,11 @@ const MEMBER_NICKS=["Кроля", "Руся", "Маша", "Маргарита", 
 const memberNick=id=>/^\d+$/.test(String(id))?(MEMBER_NICKS[Number(id)-1]||'Учасник №'+id):String(id);
 const undoUserSelect=$('undo-user');
 for(let i=1;i<=MEMBER_NICKS.length;i++){const o=document.createElement('option');o.value=String(i);o.textContent=memberNick(i);undoUserSelect.append(o)}
-undoUserSelect.insertAdjacentHTML('beforeend','<option value="адмін">Адміністратор</option>');
-$('logb').onclick=()=>{$('lerr').textContent='';$('bulk-undo').hidden=me!=='адмін';$('dl').showModal();showLog()};
+undoUserSelect.insertAdjacentHTML('beforeend','<option value="Адмінікс">Адмінікс</option>');
+$('logb').onclick=()=>{$('lerr').textContent='';$('bulk-undo').hidden=me!=='Адмінікс';$('dl').showModal();showLog()};
 $('lc').onclick=()=>shut($('dl'));
 async function undoPeriodUI(hours){
-  if(me!=='адмін')return;
+  if(me!=='Адмінікс')return;
   const period=hours===1?'останню годину':'останню добу';
   const target=undoUserSelect.value;
   if(!confirm('Скасувати зміни за '+period+'?'))return;
@@ -733,10 +740,10 @@ function showLog(){
       const tr=el('tr');
       const what=a=='Новий тайтл'?a+': '+n:a=='Розділ'?'Створено розділ №'+c+': '+n:a+': '+n+(c!==''&&a!=='Розділи'?', розд. '+c:'')+(f?', '+f:'');
       const change=a=='Новий тайтл'||a=='Розділ'?'':a=='Розділи'?'додано розд. '+c+(String(c)!==String(nw)?'–'+nw:''):yn(o)+' → '+yn(nw);
-      tr.append(el('td',t),el('td',memberNick(u)),el('td',what),el('td',change));
+      tr.append(el('td',t),el('td',(u==='адмін'?'Адмінікс':memberNick(u))),el('td',what),el('td',change));
       const d=el('td');
       if(done){const b=el('button','Відкочено','undo-action is-done');b.type='button';b.disabled=true;d.append(b)}
-      else if(me==='адмін'&&(a=='Завдання'||a=='Число'||a=='Статус'||a=='Розділ'||a=='Розділи'||a=='Новий тайтл'||a=='Редагування тайтлу')){
+      else if(me==='Адмінікс'&&(a=='Завдання'||a=='Число'||a=='Статус'||a=='Розділ'||a=='Розділи'||a=='Новий тайтл'||a=='Редагування тайтлу')){
         const b=el('button',a==='Розділ'||a==='Розділи'?'Відкотити створення':'Відкотити','undo-action');b.type='button';
         b.onclick=()=>{
           if((a==='Розділ'||a==='Розділи')&&!confirm('Відкотити створення розділу та видалити його із завдань?'))return;
@@ -754,7 +761,7 @@ function showLog(){
 
 let editingTitle=null;
 function openTitleEditor(x){
-  if(me!=='адмін')return;
+  if(me!=='Адмінікс')return;
   editingTitle=x.n;
   const f=$('fe');
   f.elements.namedItem('n').value=x.n;
@@ -767,7 +774,7 @@ function openTitleEditor(x){
 $('ec').onclick=()=>shut($('de'));
 $('fe').onsubmit=async e=>{
   e.preventDefault();
-  if(me!=='адмін'||!editingTitle)return;
+  if(me!=='Адмінікс'||!editingTitle)return;
   const f=$('fe'),n=f.elements.namedItem('n').value.trim(),u=f.elements.namedItem('u').value.trim(),w=f.elements.namedItem('w').value.trim();
   if(!n){$('eerr').textContent='Введіть назву';return}
   if(items.some(x=>x.n!==editingTitle&&x.n.toLowerCase()===n.toLowerCase())){$('eerr').textContent='Такий тайтл уже існує';return}
