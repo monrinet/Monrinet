@@ -321,6 +321,14 @@ body,article,dialog,input,select,button,details,.bar,td span,td button{
 
 /* Кабінет і сповіщення: компактна адаптивна верстка */
 .head-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}.header-round{position:relative;display:grid;place-items:center}.header-round[hidden]{display:none}.header-round svg{width:20px;height:20px}.page-head h1{cursor:pointer}.page-head h1:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:4px}.bell-dot{position:absolute;right:5px;top:5px;width:8px;height:8px;background:#d66b80;border-radius:50%;border:1px solid var(--bg,#321a24)}.notification-popover{position:fixed;z-index:110;right:max(12px,calc((100vw - 1200px)/2));top:75px;width:min(350px,calc(100vw - 24px));max-height:min(65vh,490px);overflow-y:auto;padding:16px;border:1px solid #9995;border-radius:16px;background:var(--card,#3c202a);color:inherit;box-shadow:0 18px 55px #0006}.notification-popover[hidden]{display:none}.popover-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.popover-head button{font-size:23px;background:transparent;border:0;color:inherit;cursor:pointer}.notification-item{padding:10px 0;border-top:1px solid #9994}.notification-item p{font-size:.85em;margin:4px 0 0}.profile-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}.profile-summary>div{min-width:0;padding:14px 16px;border:1px solid #9995;border-radius:13px;text-align:left}.profile-summary strong{display:block;font-size:clamp(1.15rem,2.4vw,1.8rem);line-height:1.3}.profile-summary span{font-size:clamp(.65rem,1.2vw,.95rem);overflow-wrap:anywhere}.my-title-footer{border-top:1px solid #9994;margin-top:18px;padding-top:14px}.my-title-footer button{width:100%;padding:12px;border:1px solid #9996;border-radius:12px;background:transparent;color:inherit;cursor:pointer}.my-title-footer button.added{border-color:#849768}.available-line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 0;border-bottom:1px solid #9993}.available-label{display:flex;align-items:center;gap:9px;min-width:0}.task-indicator{font-size:1.2em;opacity:.8}.task-state{font-size:.85em;opacity:.8;text-align:right}.available-line button,.mytask-actions button{border:1px solid #9996;border-radius:10px;padding:8px 14px;background:transparent;color:inherit;cursor:pointer}.chapter-chooser{margin:12px 0}.chapter-chooser label{display:flex;align-items:center;justify-content:space-between;gap:12px}.chapter-chooser select{max-width:180px;padding:9px;border-radius:9px}.my-tasks-panel h3{margin:16px 0 8px}.mytask-dialog{max-width:min(94vw,430px);width:100%;border-radius:18px;padding:22px;box-shadow:0 20px 70px #0008}.mytask-dialog::backdrop{background:#0009}.mytask-dialog form{display:grid;gap:14px}.mytask-dialog label{display:grid;gap:7px}.mytask-dialog input{width:100%;min-width:0;padding:11px;border-radius:9px}.dialog-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.dialog-actions button{padding:10px 15px;border-radius:9px}.mytask-card{margin:10px 0;padding:14px;border:1px solid #9995;border-radius:12px}.mytask-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.mytask-meta{font-size:.85em;opacity:.8}@media(max-width:640px){.head-actions{gap:5px}.head-actions .theme-toggle{width:35px;height:35px;min-width:35px;min-height:35px}.head-actions svg{width:18px;height:18px}.page-head h1{font-size:clamp(.95rem,4vw,1.35rem)}.profile-summary{gap:5px}.profile-summary>div{padding:10px 5px;text-align:center;border-radius:9px}.profile-summary strong{font-size:clamp(1rem,4vw,1.45rem)}.profile-summary span{font-size:clamp(.57rem,2vw,.78rem);line-height:1.2;display:block}.notification-popover{top:68px;right:10px}}@media(max-width:360px){.profile-summary{gap:3px}.profile-summary>div{padding:8px 3px}.profile-summary span{font-size:.55rem}}
+
+/* Особистий кабінет: компактний акордеон і єдиний індикатор зайнятого завдання */
+.available-disclosure{margin:14px 0;border:1px solid #9995;border-radius:13px;padding:0 14px 12px}
+.available-disclosure>summary{cursor:pointer;font-size:1.08rem;font-weight:700;padding:14px 4px;list-style-position:inside}
+.available-disclosure:not([open]){padding-bottom:0}
+.clock-inprogress{display:inline-grid;place-items:center;min-width:31px;min-height:31px;border:1px solid #d5a33b!important;border-radius:9px;background:#f8df89!important;color:#684600!important;font-size:1.25rem;font-weight:700;vertical-align:middle;line-height:1;cursor:default}
+button.clock-inprogress{cursor:pointer}
+button.clock-inprogress:hover{background:#ffcb54!important;transform:translateY(-1px)}
 </style>
 </head>
 <body>
@@ -433,6 +441,8 @@ const bool=v=>v===true||/^(true|істина|так|1)$/i.test(String(v).trim())
 
 let items=[],tasks=null,chaps=new Map();
 let assignments=[],myTitles=[],viewMode="home",myTab=new Map();
+try { if(sessionStorage.getItem('monri-view')==='profile')viewMode='profile'; } catch(_) {}
+function setView(mode){viewMode=mode;try{sessionStorage.setItem('monri-view',mode)}catch(_){}}
 let pw=null,me=null,edit=false,pending=0,chain=Promise.resolve();
 let animList=true,popKey=null,newKey=null;
 const opened=new Set();
@@ -676,15 +686,25 @@ function todo(x){
     r.append(el('th',n));
     v.slice(0,kinds.length).forEach((ok,i)=>{
       const c=el('td'),lock=i==1&&n<=x.tr,key=x.n+'|'+n+'|'+i;
+      const taken=!ok&&assignments.find(t=>t.name===x.n&&t.chapter===n&&t.kind===KINDS[i]&&t.state==='У роботі');
       let m;
-      if(edit&&!lock){m=el('button',ok?'✓':'–',ok?'ok':'');m.type='button';m.onclick=()=>toggle(x,n,i,!ok)}
-      else m=el('span',ok?'✓':'–',ok?'ok':'');
+      if(taken){
+        m=el(edit&&taken.owner===String(me)?'button':'span','◷','clock-inprogress');
+        m.title='У роботі: '+memberNick(taken.owner)+' · до '+formatDue(taken.due);
+        if(m.tagName==='BUTTON'){
+          m.type='button';
+          m.onclick=()=>confirmAssignedDone(taken);
+        }
+      }else if(edit&&!lock){
+        m=el('button',ok?'✓':'–',ok?'ok':'');m.type='button';m.onclick=()=>toggle(x,n,i,!ok);
+        m.title=KINDS[i]+(ok?': зроблено':': не зроблено');
+      }else{
+        m=el('span',ok?'✓':'–',ok?'ok':'');
+        m.title=KINDS[i]+(ok?': зроблено':': не зроблено');
+      }
       if(popKey===key)m.classList.add('pop');
-      m.title=KINDS[i]+(ok?': зроблено':': не зроблено')+(lock&&edit?' (враховано в числі «Перекладено»)':'');
       m.setAttribute('aria-label',m.title);
       c.append(m);
-      const taken=assignments.find(t=>t.name===x.n&&t.chapter===n&&t.kind===KINDS[i]&&t.state==='У роботі');
-      if(taken){const cl=el('span',' ◷','clock-marker');cl.title='У роботі: '+memberNick(taken.owner)+' · до '+formatDue(taken.due);c.append(cl)}
       
       r.append(c);
     });
@@ -760,12 +780,16 @@ function renderProfileIntro(overdue){
 }
 function myTasksPanel(x){
   const wrap=el('div',null,'my-tasks-panel'),own=myTaskItems(x),available=el('div',null,'available-tasks');
-  wrap.append(el('h3','Доступні завдання'));
+  const disclosure=el('details',null,'available-disclosure');
+  disclosure.open=myTab.get(x.n)!==false;
+  disclosure.ontoggle=()=>myTab.set(x.n,disclosure.open);
+  const summary=el('summary','Доступні завдання');
+  disclosure.append(summary);wrap.append(disclosure);
   const chapters=chapList(x);
   if(!chapters.length){wrap.append(el('p','Для цього тайтлу ще немає розділів.','profile-note'));return wrap}
   const chooser=el('div',null,'chapter-chooser'),lab=el('label','Розділ'),sel=el('select');
   chapters.forEach(n=>{const o=el('option','Розділ '+n);o.value=String(n);sel.append(o)});
-  lab.append(sel);chooser.append(lab);wrap.append(chooser,available);
+  lab.append(sel);chooser.append(lab);disclosure.append(chooser,available);
   const mine=el('div',null,'my-own-list');wrap.append(el('h3','Мої завдання'),mine);
   const refresh=()=>{
     const n=Number(sel.value);available.replaceChildren();mine.replaceChildren();
@@ -782,7 +806,7 @@ function myTasksPanel(x){
     });
     const other=el('div',null,'available-line'),otherLabel=el('div','⊕  Інше','available-label'),otherButton=el('button','Створити');
     otherButton.type='button';otherButton.onclick=()=>openMyTaskForm(x,n,'Власне');other.append(otherLabel,otherButton);available.append(other);
-    const selected=own.filter(t=>t.chapter===n);
+    const selected=own;
     if(!selected.length)mine.append(el('p','Тут поки немає ваших завдань.','profile-note'));
     for(const t of selected){
       const card=el('div',null,'mytask-card');if(t.state==='У роботі'&&new Date(t.due)<new Date())card.classList.add('overdue');
@@ -798,6 +822,18 @@ function myTasksPanel(x){
     }
   };
   sel.onchange=refresh;refresh();return wrap;
+}
+function confirmAssignedDone(t){
+  if(!edit||String(t.owner)!==String(me))return;
+  const dialog=el('dialog',null,'mytask-dialog'),wrap=el('div');
+  wrap.append(el('h2','Завдання виконано?'));
+  wrap.append(el('p',t.name+' · розділ '+t.chapter+' · '+t.label,'profile-note'));
+  const actions=el('div',null,'dialog-actions');
+  const no=el('button','Ні, скасувати дію'),yes=el('button','Так, виконано');
+  no.type=yes.type='button';no.onclick=()=>dialog.close();
+  yes.onclick=()=>{yes.disabled=true;act({action:'myTask',operation:'complete',id:t.id,value:true},'Завдання виконано').finally(()=>dialog.close())};
+  actions.append(no,yes);wrap.append(actions);dialog.append(wrap);
+  document.body.append(dialog);dialog.onclose=()=>dialog.remove();dialog.showModal();
 }
 function dateInputValue(days){const d=new Date();d.setDate(d.getDate()+days);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function openDeadlineEditor(t){
@@ -829,9 +865,9 @@ function renderNotifications(){
   if(!list.length)pop.append(el('p','Нових сповіщень немає.','profile-note'));
   for(const t of list){const line=el('div',null,'notification-item');line.append(el('strong',t.label+' · розділ '+t.chapter),el('p',t.name+' · '+(new Date(t.due)<new Date()?'Прострочено':'Дедлайн: '+formatDue(t.due))));pop.append(line)}
 }
-$('brandHome').onclick=()=>{viewMode='home';$('notificationPopover').hidden=true;render()};
+$('brandHome').onclick=()=>{setView('home');$('notificationPopover').hidden=true;render()};
 $('brandHome').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('brandHome').click()}};
-$('profileView').onclick=()=>{viewMode='profile';$('notificationPopover').hidden=true;render()};
+$('profileView').onclick=()=>{setView('profile');$('notificationPopover').hidden=true;render()};
 $('bellView').onclick=e=>{e.stopPropagation();const pop=$('notificationPopover');pop.hidden=!pop.hidden;if(!pop.hidden)renderNotifications()};
 document.addEventListener('click',e=>{const pop=$('notificationPopover');if(!pop.hidden&&!pop.contains(e.target)&&!$('bellView').contains(e.target))pop.hidden=true});
 
@@ -895,8 +931,8 @@ function apply(r){
   render();
 }
 function logout(){
-  pw=null;me=null;edit=false;tasks=null;assignments=[];myTitles=[];viewMode='home';chaps=new Map();
-  try{sessionStorage.removeItem('pw');sessionStorage.removeItem('u')}catch(_){}
+  pw=null;me=null;edit=false;tasks=null;assignments=[];myTitles=[];setView('home');chaps=new Map();
+  try{sessionStorage.removeItem('pw');sessionStorage.removeItem('u');sessionStorage.removeItem('monri-view')}catch(_){}
   render();
 }
 function send(b){
