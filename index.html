@@ -316,6 +316,8 @@ body,article,dialog,input,select,button,details,.bar,td span,td button{
   .nums label{font-size:.7rem}
   .top h2{font-size:.91rem}
 }
+
+.mytask-dialog{max-width:min(95vw,500px);width:100%;border-radius:16px;padding:22px}.mytask-dialog form{display:grid;gap:12px}.mytask-dialog label{display:grid;gap:6px}.mytask-dialog input,.mytask-dialog select{width:100%;padding:10px}.profile-nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.profile-nav button,.my-tabs button{border:1px solid var(--border,#7775);border-radius:12px;padding:9px 13px;background:transparent;color:inherit;cursor:pointer}.profile-nav button.active,.my-tabs button.active{background:#77865d;color:white}.my-tabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}.mytask-card{border:1px solid #9995;border-radius:12px;padding:12px;margin:9px 0}.mytask-card.overdue{border-color:#c66}.mytask-card button{margin:4px}.mytask-meta{font-size:.85em;opacity:.8}.my-add{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}.my-add label{display:grid;gap:5px}.my-add input,.my-add select{min-width:0;width:100%;padding:8px;border-radius:8px}.clock-marker{color:#d7a45b;font-weight:bold}.profile-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}.profile-summary>div{padding:14px;border:1px solid #9995;border-radius:12px}.profile-summary strong{display:block;font-size:1.6em}.mytask-actions{display:flex;gap:6px;flex-wrap:wrap}.mytask-actions button{padding:7px}.profile-note{font-size:.85em;opacity:.8}
 </style>
 </head>
 <body>
@@ -337,7 +339,7 @@ body,article,dialog,input,select,button,details,.bar,td span,td button{
     <button id="logb" type="button" hidden>Журнал</button>
     <button id="add" type="button" hidden>＋ Новий тайтл</button>
   </div>
-  <div id="list"></div>
+  <div id="profileNav" class="profile-nav" hidden><button type="button" id="homeView" class="active">Головна</button><button type="button" id="profileView">Особистий кабінет</button><button type="button" id="bellView">🔔 Сповіщення <span id="bellCount"></span></button></div><section id="profileIntro" hidden></section><div id="list"></div>
 </main>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -427,6 +429,7 @@ const pct=(a,b)=>b>0?Math.min(100,Math.round(a/b*100)):0;
 const bool=v=>v===true||/^(true|істина|так|1)$/i.test(String(v).trim());
 
 let items=[],tasks=null,chaps=new Map();
+let assignments=[],viewMode="home",myTab=new Map();
 let pw=null,me=null,edit=false,pending=0,chain=Promise.resolve();
 let animList=true,popKey=null,newKey=null;
 const opened=new Set();
@@ -676,7 +679,11 @@ function todo(x){
       if(popKey===key)m.classList.add('pop');
       m.title=KINDS[i]+(ok?': зроблено':': не зроблено')+(lock&&edit?' (враховано в числі «Перекладено»)':'');
       m.setAttribute('aria-label',m.title);
-      c.append(m);r.append(c);
+      c.append(m);
+      const taken=assignments.find(t=>t.name===x.n&&t.chapter===n&&t.kind===KINDS[i]&&t.state==='У роботі');
+      if(taken){const cl=el('span',' ◷','clock-marker');cl.title='У роботі: '+memberNick(taken.owner)+' · до '+formatDue(taken.due);c.append(cl)}
+      if(edit&&!ok&&!taken){const take=el('button','＋','take-task');take.title='Взяти собі це завдання';take.type='button';take.onclick=()=>openMyTaskForm(x,n,KINDS[i]);c.append(take)}
+      r.append(c);
     });
     tb.append(r);
   }
@@ -730,15 +737,87 @@ function totals(){
   $('sum').textContent=`${items.length} тайтлів, перекладено ${tr} з ${t} розділів (${pct(tr,t)}%), викладено ${p}`;
   bar($('all'),p,tr,t);
 }
+
+function formatDue(value){const d=new Date(value);return Number.isNaN(d.getTime())?'—':d.toLocaleDateString('uk-UA')}
+function myTaskItems(x){return assignments.filter(t=>t.owner===String(me)&&t.name===x.n)}
+function renderProfileIntro(overdue){
+  const root=$('profileIntro');root.replaceChildren();
+  const heading=el('h2',viewMode==='alerts'?'Мої сповіщення':'Особистий кабінет · '+memberNick(me));root.append(heading);
+  if(viewMode==='alerts'){
+    root.append(el('p',overdue.length?'Прострочених завдань: '+overdue.length:'Прострочених завдань немає.'));
+    for(const t of overdue)root.append(el('p','🔔 '+t.name+' · розділ '+t.chapter+' · '+t.label+' · дедлайн '+formatDue(t.due)));
+    root.append(el('p','Push-сповіщення потребують окремого налаштування сервісу доставки.','profile-note'));
+    return;
+  }
+  const now=new Date(),week=new Date(now.getTime()-7*86400000),month=new Date(now);month.setMonth(month.getMonth()-1);
+  const own=assignments.filter(t=>t.owner===String(me));
+  const counts=[['Усього виконано',own.filter(t=>t.state==='Виконано').length],['За тиждень',own.filter(t=>t.completed&&new Date(t.completed)>=week).length],['За місяць',own.filter(t=>t.completed&&new Date(t.completed)>=month).length],['У роботі',own.filter(t=>t.state==='У роботі').length]];
+  const grid=el('div',null,'profile-summary');for(const [label,num] of counts){const box=el('div');box.append(el('strong',String(num)),el('span',label));grid.append(box)}root.append(grid);
+  root.append(el('p','У кожному тайтлі оберіть «Мої завдання», щоб переглянути або створити завдання.','profile-note'));
+}
+function myTasksPanel(x){
+  const wrap=el('div'),own=myTaskItems(x);
+  wrap.append(el('p',own.length?'Мої завдання: '+own.length:'У цьому тайтлі поки немає ваших завдань.'));
+  for(const t of own){
+    const card=el('div',null,'mytask-card');if(t.state==='У роботі'&&new Date(t.due)<new Date())card.classList.add('overdue');
+    card.append(el('strong',(t.state==='Виконано'?'✓ ':'◷ ')+t.label+' · розділ '+t.chapter));
+    card.append(el('p','Дедлайн: '+formatDue(t.due)+(t.state==='Виконано'?' · Виконано':new Date(t.due)<new Date()?' · Прострочено':' · У роботі'),'mytask-meta'));
+    const actions=el('div',null,'mytask-actions');
+    const done=el('button',t.state==='Виконано'?'↶ Повернути в роботу':'✓ Виконано');done.type='button';
+    done.onclick=()=>act({action:'myTask',operation:'complete',id:t.id,value:t.state!=='Виконано'},'Завдання оновлено');actions.append(done);
+    const due=el('button','📅 Змінити дедлайн');due.type='button';due.onclick=()=>{
+      const value=prompt('Новий дедлайн (РРРР-ММ-ДД):',new Date(t.due).toISOString().slice(0,10));
+      if(value)act({action:'myTask',operation:'deadline',id:t.id,due:value+'T23:59:59'},'Дедлайн змінено');
+    };actions.append(due);
+    const remove=el('button','Відмовитися');remove.type='button';remove.onclick=()=>{if(confirm('Видалити це завдання з кабінету?'))act({action:'myTask',operation:'remove',id:t.id},'Завдання видалено')};actions.append(remove);
+    card.append(actions);wrap.append(card);
+  }
+  const add=el('button','＋ Додати завдання');add.type='button';add.onclick=()=>openMyTaskForm(x);wrap.append(add);
+  return wrap;
+}
+function openMyTaskForm(x,chapter,kind){
+  if(!edit)return;
+  const existing=kind||'Переклад';
+  const dialog=document.createElement('dialog');dialog.className='mytask-dialog';
+  const form=el('form');form.method='dialog';form.append(el('h2','Нове завдання · '+x.n));
+  const choices=el('select');for(const k of [...(x.sounds?KINDS:KINDS.slice(0,3)),'Власне']){const o=el('option',k);o.value=k;choices.append(o)}choices.value=existing;
+  const kinds=el('label','Тип завдання');kinds.append(choices);form.append(kinds);
+  const ch=el('select');const ns=chapList(x);for(const n of ns){const o=el('option',String(n));o.value=String(n);ch.append(o)}if(chapter)ch.value=String(chapter);
+  if(!ns.length){toast('У тайтлі ще немає розділів. Спочатку додайте розділ.',true);return}
+  const chLabel=el('label','Розділ');chLabel.append(ch);form.append(chLabel);
+  const name=el('input');name.placeholder='Наприклад, перевірити переклад';name.maxLength=160;
+  const nameLabel=el('label','Назва власного завдання');nameLabel.append(name);form.append(nameLabel);
+  const refresh=()=>nameLabel.hidden=choices.value!=='Власне';choices.onchange=refresh;refresh();
+  const due=el('input');due.type='date';const d=new Date();d.setDate(d.getDate()+7);due.value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  const dl=el('label','Дедлайн (за замовчуванням 7 днів)');dl.append(due);form.append(dl);
+  const buttons=el('div',null,'row'),cancel=el('button','Скасувати'),save=el('button','Додати завдання');cancel.type='button';save.type='submit';cancel.onclick=()=>dialog.close();buttons.append(cancel,save);form.append(buttons);dialog.append(form);document.body.append(dialog);
+  dialog.onclose=()=>dialog.remove();
+  form.onsubmit=e=>{e.preventDefault();const label=choices.value==='Власне'?name.value.trim():choices.value;
+    if(!label){toast('Введіть назву завдання',true);return}
+    save.disabled=true;
+    act({action:'myTask',operation:'add',name:x.n,chapter:Number(ch.value),kind:choices.value,label,due:due.value+'T23:59:59'},'Завдання додано').finally(()=>{dialog.close();viewMode='profile';myTab.set(x.n,'mine');render()});
+  };dialog.showModal();
+}
+$('homeView').onclick=()=>{viewMode='home';render()};
+$('profileView').onclick=()=>{viewMode='profile';render()};
+$('bellView').onclick=()=>{viewMode='alerts';render()};
+
 function render(){
   totals();
   $('fold').hidden=!tasks;
   $('edit').hidden=!API_URL;
   $('edit').textContent=edit?'Вийти ('+memberNick(me||'')+')':'Увійти';
   $('logb').hidden=!edit;$('add').hidden=!edit;
+  $('profileNav').hidden=!edit;
+  $('homeView').classList.toggle('active',viewMode==='home');$('profileView').classList.toggle('active',viewMode==='profile');$('bellView').classList.toggle('active',viewMode==='alerts');
+  const overdue=assignments.filter(t=>t.owner===String(me)&&t.state==='У роботі'&&new Date(t.due)<new Date());
+  $('bellCount').textContent=overdue.length?'('+overdue.length+')':'';
+  $('profileIntro').hidden=viewMode==='home'||!edit;
+  if(edit&&viewMode!=='home')renderProfileIntro(overdue);
   const s=$('s').value,q=$('q').value.toLowerCase();
   const cards=items.filter(x=>x.n.toLowerCase().includes(q))
     .sort((a,b)=>s=='n'?a.n.localeCompare(b.n,'uk'):(pct(a.tr,a.t)-pct(b.tr,b.t))*(s=='d'?-1:1))
+    .filter(x=>viewMode!=='alerts'||assignments.some(t=>t.name===x.n&&t.owner===String(me)&&t.state==='У роботі'&&new Date(t.due)<new Date()))
     .map((x,idx)=>{
       const a=el('article'),top=el('div',null,'top'),bb=el('div',null,'bar'),l=el('div',null,'links');
       a.classList.toggle('guest-card',!edit);
@@ -757,6 +836,12 @@ function render(){
       if(me==='Адмінікс')a.append(schedBox(x));
       a.append(nums(x));
     }
+      if(viewMode==='profile'){
+        const tabs=el('div',null,'my-tabs'),g=el('button','Загальні завдання'),m=el('button','Мої завдання');
+        const personal=myTab.get(x.n)==='mine';g.classList.toggle('active',!personal);m.classList.toggle('active',personal);
+        g.onclick=()=>{myTab.set(x.n,'general');render()};m.onclick=()=>{myTab.set(x.n,'mine');render()};tabs.append(g,m);a.append(tabs);
+        if(personal){a.append(myTasksPanel(x));return a}
+      }
       const d=tasks&&todo(x);if(d)a.append(d);
       return a;
     });
@@ -777,11 +862,12 @@ function apply(r){
   if(r.error)throw new Error(r.error);
   items=parseStats(r.stats);
   tasks=pw&&r.tasks?parseTasks(r.tasks):null;
+  assignments=Array.isArray(r.assignments)?r.assignments:[];
   if(!tasks)chaps=new Map();
   render();
 }
 function logout(){
-  pw=null;me=null;edit=false;tasks=null;chaps=new Map();
+  pw=null;me=null;edit=false;tasks=null;assignments=[];viewMode='home';chaps=new Map();
   try{sessionStorage.removeItem('pw');sessionStorage.removeItem('u')}catch(_){}
   render();
 }
