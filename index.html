@@ -441,14 +441,27 @@ const bool=v=>v===true||/^(true|істина|так|1)$/i.test(String(v).trim())
 
 let items=[],tasks=null,chaps=new Map();
 let assignments=[],myTitles=[],viewMode="home",myTab=new Map();
-try { if(sessionStorage.getItem('monri-view')==='profile')viewMode='profile'; } catch(_) {}
-function setView(mode){viewMode=mode;try{sessionStorage.setItem('monri-view',mode)}catch(_){}}
+// Зберігаємо останній екран для поточного користувача.
+// localStorage — запасний варіант для мобільних браузерів, де sessionStorage
+// іноді не відновлюється після перезавантаження вкладки.
+const VIEW_KEY='monri-last-view';
+function savedView(){
+  try {return sessionStorage.getItem(VIEW_KEY)||localStorage.getItem(VIEW_KEY)||'home'}
+  catch(_){try{return localStorage.getItem(VIEW_KEY)||'home'}catch(__){return 'home'}}
+}
+function setView(mode){
+  viewMode=mode==='profile'?'profile':'home';
+  try{sessionStorage.setItem(VIEW_KEY,viewMode)}catch(_){}
+  try{localStorage.setItem(VIEW_KEY,viewMode)}catch(_){}
+}
 let pw=null,me=null,edit=false,pending=0,chain=Promise.resolve();
 let animList=true,popKey=null,newKey=null;
 const opened=new Set();
 try{pw=sessionStorage.getItem('pw');me=sessionStorage.getItem('u')}catch(e){}
 if(me==='адмін'){pw=null;me=null;try{sessionStorage.removeItem('pw');sessionStorage.removeItem('u')}catch(e){}}
 edit=!!(pw&&me);
+// Відновлюємо вибраний екран незалежно від того, коли завершиться перевірка входу.
+viewMode=savedView()==='profile'?'profile':'home';
 
 function csv(t){
   const R=[[]];let v='',q=false;
@@ -868,6 +881,8 @@ function renderNotifications(){
 $('brandHome').onclick=()=>{setView('home');$('notificationPopover').hidden=true;render()};
 $('brandHome').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('brandHome').click()}};
 $('profileView').onclick=()=>{setView('profile');$('notificationPopover').hidden=true;render()};
+// Зберігаємо екран також перед оновленням / закриттям вкладки.
+window.addEventListener('pagehide',()=>{if(edit)setView(viewMode)});
 $('bellView').onclick=e=>{e.stopPropagation();const pop=$('notificationPopover');pop.hidden=!pop.hidden;if(!pop.hidden)renderNotifications()};
 document.addEventListener('click',e=>{const pop=$('notificationPopover');if(!pop.hidden&&!pop.contains(e.target)&&!$('bellView').contains(e.target))pop.hidden=true});
 
@@ -932,7 +947,8 @@ function apply(r){
 }
 function logout(){
   pw=null;me=null;edit=false;tasks=null;assignments=[];myTitles=[];setView('home');chaps=new Map();
-  try{sessionStorage.removeItem('pw');sessionStorage.removeItem('u');sessionStorage.removeItem('monri-view')}catch(_){}
+  try{sessionStorage.removeItem('pw');sessionStorage.removeItem('u');sessionStorage.removeItem(VIEW_KEY)}catch(_){}
+  try{localStorage.removeItem(VIEW_KEY)}catch(_){}
   render();
 }
 function send(b){
@@ -1044,7 +1060,7 @@ $('fp').onsubmit=async e=>{
     if(r.error)throw new Error(r.error);
     me=String(r.user);
     try{sessionStorage.setItem('pw',pw);sessionStorage.setItem('u',me)}catch(_){}
-    edit=true;shut($('dp'));render();load();
+    edit=true;viewMode=savedView()==='profile'?'profile':'home';shut($('dp'));render();load();
   }catch(err){pw=null;$('perr').textContent=err.message||'Помилка зв’язку'}
   busy(b,false);
 };
