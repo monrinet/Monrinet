@@ -326,7 +326,8 @@ body,article,dialog,input,select,button,details,.bar,td span,td button{
 .available-disclosure{margin:14px 0;border:1px solid #9995;border-radius:13px;padding:0 14px 12px}
 .available-disclosure>summary{cursor:pointer;font-size:1.08rem;font-weight:700;padding:14px 4px;list-style-position:inside}
 .available-disclosure:not([open]){padding-bottom:0}
-.clock-inprogress{display:inline-grid;place-items:center;min-width:31px;min-height:31px;border:1px solid #d5a33b!important;border-radius:9px;background:#f8df89!important;color:#684600!important;font-size:1.25rem;font-weight:700;vertical-align:middle;line-height:1;cursor:default}
+.clock-inprogress{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-width:0;min-height:0;margin:0;padding:2px 0;border:1px solid #d5a33b!important;border-radius:8px;background:#f8df89!important;color:#684600!important;font-size:1rem;font-weight:700;line-height:normal;cursor:default}
+
 button.clock-inprogress{cursor:pointer}
 button.clock-inprogress:hover{background:#ffcb54!important;transform:translateY(-1px)}
 </style>
@@ -775,7 +776,8 @@ function totals(){
 }
 
 function formatDue(value){const d=new Date(value);return Number.isNaN(d.getTime())?'—':d.toLocaleDateString('uk-UA')}
-function myTaskItems(x){return assignments.filter(t=>t.owner===String(me)&&t.name===x.n)}
+function isPublishedAssignment(t){const title=items.find(x=>x.n===t.name);return !!title&&Number(t.chapter)<=title.p}
+function myTaskItems(x){return assignments.filter(t=>t.owner===String(me)&&t.name===x.n&&Number(t.chapter)>x.p)}
 function renderProfileIntro(overdue){
   const root=$('profileIntro');root.replaceChildren();
   const heading=el('h2',viewMode==='alerts'?'Мої сповіщення':'Особистий кабінет · '+memberNick(me));root.append(heading);
@@ -787,14 +789,15 @@ function renderProfileIntro(overdue){
   }
   const now=new Date(),week=new Date(now.getTime()-7*86400000),month=new Date(now);month.setMonth(month.getMonth()-1);
   const own=assignments.filter(t=>t.owner===String(me));
-  const counts=[['Усього виконано',own.filter(t=>t.state==='Виконано').length],['За тиждень',own.filter(t=>t.completed&&new Date(t.completed)>=week).length],['За місяць',own.filter(t=>t.completed&&new Date(t.completed)>=month).length],['У роботі',own.filter(t=>t.state==='У роботі').length],['Мої тайтли',myTitles.length]];
+  const activeOwn=own.filter(t=>!isPublishedAssignment(t));
+  const counts=[['Усього виконано',own.filter(t=>t.state==='Виконано').length],['За тиждень',own.filter(t=>t.completed&&new Date(t.completed)>=week).length],['За місяць',own.filter(t=>t.completed&&new Date(t.completed)>=month).length],['У роботі',activeOwn.filter(t=>t.state==='У роботі').length],['Мої тайтли',myTitles.length]];
   const grid=el('div',null,'profile-summary');for(const [label,num] of counts){const box=el('div');box.append(el('strong',String(num)),el('span',label));grid.append(box)}root.append(grid);
   root.append(el('p','Тут відображаються лише тайтли, які ви додали до свого кабінету.','profile-note'));
 }
 function myTasksPanel(x){
   const wrap=el('div',null,'my-tasks-panel'),own=myTaskItems(x),available=el('div',null,'available-tasks');
   const disclosure=el('details',null,'available-disclosure');
-  disclosure.open=myTab.get(x.n)!==false;
+  disclosure.open=myTab.get(x.n)===true;
   disclosure.ontoggle=()=>myTab.set(x.n,disclosure.open);
   const summary=el('summary','Доступні завдання');
   disclosure.append(summary);wrap.append(disclosure);
@@ -874,7 +877,7 @@ function openMyTaskForm(x,chapter,kind){
 function renderNotifications(){
   const pop=$('notificationPopover');pop.replaceChildren();
   const top=el('div',null,'popover-head'),heading=el('strong','Сповіщення'),close=el('button','×');close.type='button';close.onclick=()=>pop.hidden=true;top.append(heading,close);pop.append(top);
-  const now=Date.now(),list=assignments.filter(t=>t.owner===String(me)&&t.state==='У роботі'&&new Date(t.due).getTime()-now<=3*86400000).sort((a,b)=>new Date(a.due)-new Date(b.due));
+  const now=Date.now(),list=assignments.filter(t=>t.owner===String(me)&&!isPublishedAssignment(t)&&t.state==='У роботі'&&new Date(t.due).getTime()-now<=3*86400000).sort((a,b)=>new Date(a.due)-new Date(b.due));
   if(!list.length)pop.append(el('p','Нових сповіщень немає.','profile-note'));
   for(const t of list){const line=el('div',null,'notification-item');line.append(el('strong',t.label+' · розділ '+t.chapter),el('p',t.name+' · '+(new Date(t.due)<new Date()?'Прострочено':'Дедлайн: '+formatDue(t.due))));pop.append(line)}
 }
@@ -894,8 +897,8 @@ function render(){
   $('logb').hidden=!edit;$('add').hidden=!edit;
   $('profileView').hidden=!edit;$('bellView').hidden=!edit;
   $('profileView').classList.toggle('active',viewMode==='profile');
-  const overdue=assignments.filter(t=>t.owner===String(me)&&t.state==='У роботі'&&new Date(t.due)<new Date());
-  const pending=assignments.filter(t=>t.owner===String(me)&&t.state==='У роботі'&&new Date(t.due).getTime()-Date.now()<=3*86400000);$('bellCount').hidden=!pending.length;
+  const overdue=assignments.filter(t=>t.owner===String(me)&&!isPublishedAssignment(t)&&t.state==='У роботі'&&new Date(t.due)<new Date());
+  const pending=assignments.filter(t=>t.owner===String(me)&&!isPublishedAssignment(t)&&t.state==='У роботі'&&new Date(t.due).getTime()-Date.now()<=3*86400000);$('bellCount').hidden=!pending.length;
   $('profileIntro').hidden=viewMode==='home'||!edit;
   if(edit&&viewMode!=='home')renderProfileIntro(overdue);
   const s=$('s').value,q=$('q').value.toLowerCase();
