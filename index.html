@@ -86,6 +86,20 @@ td span.ok,td button.ok{background:var(--plum);border:1px solid var(--plum);colo
 .nums label{margin:0;font-size:.8rem;color:var(--mute)}
 .nums input{padding:6px 8px}
 .nums select{width:100%;padding:6px 8px}
+.sched{margin-top:4px}
+.sched details{margin:8px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px}
+.sched summary{font-size:.88rem}
+.sched .nums{align-items:end;margin:10px 0 0}
+.sched .nums label{display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+.sched .nums>*{min-width:0}
+.sched input,.sched select,.sched button{box-sizing:border-box}
+.sched .nums input,.sched .nums select{width:100%;min-width:0}
+.sched .addch input{flex:0 0 72px;min-width:0}
+.sched .addch button{min-width:0}
+.sched-h{margin:14px 0 0;font-size:.82rem;font-weight:600;color:var(--ink)}
+.sched-note{font-size:.8rem;margin:8px 0 0}
+.sched .addch{margin-top:8px}
+.sched .addch .edit-title{margin:0}
 .addch{display:flex;gap:8px;align-items:center;margin-top:10px}
 .addch input{width:72px;padding:6px 8px}
 .addch button{flex:1;padding:6px 10px}
@@ -449,6 +463,185 @@ function busy(b,on){b.classList.toggle('busy',on)}
 const chapList=x=>(chaps.get(x.n)||[]).filter(n=>n>x.p);
 const lastCh=x=>Math.max(x.p,...(chaps.get(x.n)||[0]));
 
+/*Автододавання розділів за розкладом*/
+const DAYS=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
+const SCH_KEY='monri-schedule',AUTO_MAX=20;
+const p2=v=>String(v).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const dnum=s=>{const [a,b,c]=s.split('-').map(Number);return Math.round(Date.UTC(a,b-1,c)/864e5)};
+const dstr=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)+'-'+p2(d.getUTCDate())};
+const wday=n=>(n+3)%7;
+const domN=n=>new Date(n*864e5).getUTCDate();
+const todayN=()=>dnum(ymd(new Date()));
+const fmtD=s=>s.split('-').reverse().join('.');
+const hit=(s,n)=>s.every===7?wday(n)===s.day:[0,10,20].some(k=>domN(n)===s.day+k);
+const nextRel=(s,from)=>{for(let i=0;i<45;i++)if(hit(s,from+i))return from+i;return from};
+const validSch=s=>!!s&&s.v===2&&((s.every===7&&s.day>=0&&s.day<=6)||(s.every===10&&s.day>=1&&s.day<=10))&&/^\d{4}-\d\d-\d\d$/.test(s.next);
+let SCH={};
+try{SCH=JSON.parse(localStorage.getItem(SCH_KEY)||'{}')||{}}catch(e){SCH={}}
+for(const k of Object.keys(SCH))if(!validSch(SCH[k]))delete SCH[k];
+const saveSch=()=>{try{localStorage.setItem(SCH_KEY,JSON.stringify(SCH))}catch(e){}};
+const live=x=>!/завершено|покинуто/i.test(x.st)&&!/перерв|гіатус|hiatus|завершено/i.test(x.o);
+const nextCh=x=>Math.max(lastCh(x),x.tr)+1;
+function reanchor(x){
+  const s=SCH[x.n];if(!s)return;
+  if(s.brk&&dnum(s.next)>todayN())return;
+  s.next=dstr(nextRel(s,todayN()));saveSch();
+}
+
+function advance(s){
+  const rel=dnum(s.next);
+  s.run=(s.run||0)+1;
+  let nx=nextRel(s,rel+1);
+  const every=s.breakEvery|0;
+  if(every>1&&s.run>=every){
+    const bw=s.breakWeeks>0?s.breakWeeks|0:1;
+    nx=nextRel(s,nx+7*bw);s.run=0;s.brk=true;
+  }else s.brk=false;
+  s.next=dstr(nx);
+}
+
+function holdBreak(x,weeks){
+  const s=SCH[x.n];if(!s)return;
+  const base=Math.max(dnum(s.next),todayN());
+  s.next=dstr(nextRel(s,base+7*weeks));s.brk=true;saveSch();
+}
+
+let autoBusy=false;
+async function autoRun(){
+  if(autoBusy||!edit||me!=='Адмінікс'||!tasks||pending)return;
+  autoBusy=true;
+  const added=[];
+  try{
+    const today=todayN();
+    for(const name of Object.keys(SCH)){
+      const s=SCH[name];
+      if(!validSch(s))continue;
+      let x=items.find(i=>i.n===name);if(!x)continue;
+      if(!live(x)){
+        if(dnum(s.next)<today){s.next=dstr(nextRel(s,today));saveSch()}
+        continue;
+      }
+      let k=0;
+      while(dnum(s.next)<=today&&k<AUTO_MAX){
+        x=items.find(i=>i.n===name);if(!x||!live(x))break;
+        const n=nextCh(x);
+        if(n>x.t){const r0=await send({action:'num',name,field:'Усього',value:n});if(r0.stats)apply(r0)}
+        const r=await send({action:'chapters',name,chapter:n});
+        if(r.stats)apply(r);
+        advance(s);saveSch();
+        added.push(name+' №'+n);k++;
+      }
+      if(k>=AUTO_MAX&&dnum(s.next)<=today){s.next=dstr(nextRel(s,today+1));saveSch()}
+    }
+  }catch(e){
+    if(e.message==='Неправильний пароль')logout();
+    toast('Автододавання не вдалося: '+(e.message||'помилка зв’язку'),true);
+    load();
+  }finally{autoBusy=false}
+  if(added.length){toast('Автододано розділ: '+added.join(', '));render()}
+}
+const schOpen=new Set();
+function schedSummary(x,s){
+  if(!s)return 'Автододавання розділів: вимкнено';
+  const when=s.every===7?'щотижня, '+DAYS[s.day]:'кожні 10 днів: '+s.day+', '+(s.day+10)+', '+(s.day+20)+' числа';
+  const st=!live(x)?' (пауза)':(s.brk&&dnum(s.next)>todayN()?' (перерва)':'');
+  return 'Автододавання розділів: '+when+st;
+}
+function schedBox(x){
+  const box=el('div',null,'sched'),wrap=el('details'),w=el('div',null,'nums stat'),s=SCH[x.n];
+  wrap.open=schOpen.has(x.n);
+  wrap.ontoggle=()=>{wrap.open?schOpen.add(x.n):schOpen.delete(x.n)};
+  box.append(wrap);
+  const opt=(t,v)=>Object.assign(el('option',t),{value:String(v)});
+  let kept={breakEvery:s?s.breakEvery|0:0,breakWeeks:s&&s.breakWeeks>0?s.breakWeeks:1};
+  const pl=el('label','Періодичність'),ps=el('select');
+  ps.append(opt('—',''),opt('7 днів',7),opt('10 днів',10));
+  ps.value=s?String(s.every):'';
+  const dl=el('label'),dt=el('span'),ds=el('select');
+  dl.append(dt,ds);
+  const fillDay=(ev,cur)=>{
+    ds.replaceChildren(opt('—',''));
+    if(ev===7){dt.textContent='День тижня';DAYS.forEach((d,i)=>ds.append(opt(d,i)))}
+    else if(ev===10){dt.textContent='Число місяця';for(let d=1;d<=10;d++)ds.append(opt(d+', '+(d+10)+', '+(d+20),d))}
+    else dt.textContent='День виходу';
+    ds.value=cur==null?'':String(cur);
+    ds.disabled=!ev;
+  };
+  fillDay(s?s.every:0,s?s.day:null);
+  const note=el('p',null,'sched-note');
+  const hint='Оберіть періодичність і день, і розділи додаватимуться самі.';
+  const today=todayN();
+  if(!s)note.textContent=hint;
+  else if(!live(x))note.textContent=/завершено|покинуто/i.test(x.st)
+    ?'Тайтл завершено або покинуто у нас: розділи не додаються.'
+    :/завершено/i.test(x.o)
+      ?'Оригінал завершено: розділи не додаються.'
+      :'Оригінал на перерві: лічильник на паузі, розділи не додаються.';
+  else{
+    let t=s.since?'Розклад від '+fmtD(s.since)+'. ':'';
+    t+=s.brk&&dnum(s.next)>today
+      ?'Перерва: розділи не додаються до '+fmtD(s.next)+'. Далі розділ №'+nextCh(x)+'.'
+      :'Наступний розділ №'+nextCh(x)+': '+DAYS[wday(dnum(s.next))]+', '+fmtD(s.next)+'.';
+    if(s.breakEvery>1)t+=' До планової перерви: '+Math.max(0,s.breakEvery-(s.run||0))+' розд.';
+    note.textContent=t;
+  }
+  ps.onchange=()=>{
+    if(SCH[x.n]){kept={breakEvery:SCH[x.n].breakEvery|0,breakWeeks:SCH[x.n].breakWeeks>0?SCH[x.n].breakWeeks:1};delete SCH[x.n];saveSch();toast('Оберіть день виходу')}
+    fillDay(+ps.value||0,null);
+    note.textContent=hint;
+  };
+  ds.onchange=()=>{
+    if(ds.value===''){
+      if(SCH[x.n]){delete SCH[x.n];saveSch();toast('Автододавання вимкнено')}
+      note.textContent=hint;return;
+    }
+    const n={v:2,every:+ps.value,day:+ds.value,since:ymd(new Date()),next:'',run:0,brk:false,...kept};
+    n.next=dstr(nextRel(n,todayN()+1));
+    SCH[x.n]=n;saveSch();toast('Розклад збережено');render();
+  };
+  pl.append(ps);w.append(pl,dl);
+  wrap.append(el('summary',schedSummary(x,s)),w,note);
+  if(!s)return box;
+
+  const bw=el('div',null,'nums stat');
+  const bl=el('label','Кожні (розділів)'),bi=el('input');
+  bi.type='number';bi.min='0';bi.max='99';bi.step='1';bi.placeholder='немає';
+  bi.value=s.breakEvery>1?String(s.breakEvery):'';
+  bi.title='Після скількох розділів буде перерва. Порожньо: без планових перерв';
+  const wl=el('label','Тривалість (тижнів)'),wi=el('input');
+  wi.type='number';wi.min='1';wi.max='52';wi.step='1';wi.value=String(s.breakWeeks>0?s.breakWeeks:1);
+  bi.onchange=()=>{
+    const v=bi.value.trim()===''?0:Number(bi.value);
+    if(!Number.isInteger(v)||v<0||v===1||v>99){toast('Вкажіть ціле число від 2 до 99 або залиште порожнім',true);bi.value=s.breakEvery>1?String(s.breakEvery):'';return}
+    s.breakEvery=v;s.run=Math.min(s.run||0,v?v-1:0);saveSch();render();toast(v?'Планову перерву збережено':'Планові перерви вимкнено');
+  };
+  wi.onchange=()=>{
+    const v=Number(wi.value);
+    if(wi.value.trim()===''||!Number.isInteger(v)||v<1||v>52){toast('Тривалість перерви: ціле число тижнів від 1 до 52',true);wi.value=String(s.breakWeeks>0?s.breakWeeks:1);return}
+    s.breakWeeks=v;saveSch();render();toast('Збережено');
+  };
+  bl.append(bi);wl.append(wi);bw.append(bl,wl);
+  wrap.append(el('p','Планова перерва (порожньо: без перерв)','sched-h'),bw);
+
+  const hr=el('div',null,'addch'),hi=el('input'),hb=el('button','⏸ Поставити перерву');
+  hi.type='number';hi.min='1';hi.max='52';hi.step='1';hi.value='1';
+  hi.setAttribute('aria-label','Кількість тижнів перерви');hi.title='Скільки тижнів не додавати розділи';hb.type='button';
+  hb.onclick=()=>{
+    const v=Number(hi.value);
+    if(hi.value.trim()===''||!Number.isInteger(v)||v<1||v>52){toast('Вкажіть ціле число тижнів від 1 до 52',true);return}
+    holdBreak(x,v);toast('Перерва: наступний розділ не раніше '+fmtD(s.next));render();
+  };
+  hr.append(hi,hb);wrap.append(el('p','Позапланова перерва: на скільки тижнів зупинити','sched-h'),hr);
+  if(s.brk&&dnum(s.next)>today){
+    const cb=el('button','⏵ Зняти перерву','edit-title');cb.type='button';
+    cb.style.marginTop='8px';
+    cb.onclick=()=>{s.next=dstr(nextRel(s,todayN()));s.brk=false;saveSch();render();autoRun()};
+    wrap.append(cb);
+  }
+  return box;
+}
+
 function todo(x){
   const nums=chapList(x),d=el('details');
   d.open=opened.has(x.n);
@@ -560,7 +753,9 @@ function render(){
       a.append(l);
       if(edit){
       if(me==='Адмінікс'){const eb=el('button','✎ Редагувати тайтл','edit-title');eb.type='button';eb.onclick=()=>openTitleEditor(x);a.append(eb)}
-      a.append(stat(x),nums(x));
+      a.append(stat(x));
+      if(me==='Адмінікс')a.append(schedBox(x));
+      a.append(nums(x));
     }
       const d=tasks&&todo(x);if(d)a.append(d);
       return a;
@@ -626,7 +821,7 @@ function stat(x){
     if(!x[k])vals.unshift('');
     for(const v of vals){const o=el('option',v||'—');o.value=v;sl.append(o)}
     sl.value=x[k];
-    sl.onchange=()=>{x[k]=sl.value;render();act({action:'status',name:x.n,field:f,value:sl.value},'Збережено')};
+    sl.onchange=()=>{x[k]=sl.value;reanchor(x);render();act({action:'status',name:x.n,field:f,value:sl.value},'Збережено').then(autoRun)};
     lb.append(sl);w.append(lb);
   }
   return w;
@@ -678,6 +873,7 @@ async function load(first){
       }
     }
     if(first&&!$('msg').textContent.startsWith('Не'))$('msg').textContent='';
+    if(edit&&tasks)autoRun();
   }catch(e){
     if(!items.length)$('msg').textContent=API_URL
       ?'Не вдалося отримати дані від скрипта. Перевірте адресу /exec і доступ «усі».'
@@ -795,6 +991,7 @@ $('fe').onsubmit=async e=>{
       throw new Error('Налаштування «Звуки» не підтверджено. '+detail);
     }
     apply(r);
+    if(n!==editingTitle&&SCH[editingTitle]){SCH[n]=SCH[editingTitle];delete SCH[editingTitle];saveSch()}
     editingTitle=null;shut($('de'));toast('Тайтл оновлено');
   }catch(err){$('eerr').textContent=err.message||'Не вдалося зберегти';await load()}
   finally{b.disabled=false}
