@@ -652,6 +652,34 @@ body.profile-mode .tools select{flex:1 1 190px}
 .team-task-state.is-overdue{color:#d98a53}.team-task-state.is-today{color:#c3a149}.team-task-state.is-done{color:#82a75e}
 .team-task-card-bottom{font-size:.83rem;opacity:.8;flex-wrap:wrap}
 @media(max-width:600px){.team-task-card{padding:12px}.team-task-card-top,.team-task-card-bottom{gap:7px}.team-task-state{font-size:.76rem}}
+
+#monriTeamDialog{width:min(1110px,calc(100vw - 64px));max-width:none;max-height:86dvh;box-sizing:border-box;overflow:auto;padding:22px}
+.monri-admin-shell h3,.monri-admin-panel h4{margin:0}
+.monri-admin-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}
+.monri-admin-panel{display:grid;min-width:0;gap:12px;padding:14px;border:1px solid var(--line,#9995);border-radius:14px}
+.monri-admin-add{display:flex;align-items:stretch;gap:8px;min-width:0}
+.monri-admin-add input{flex:1;min-width:0;padding:9px 11px;border:1px solid var(--line,#9995);border-radius:10px;background:var(--card);color:inherit;font:inherit}
+.monri-admin-roster{display:grid;gap:7px;max-height:52dvh;overflow:auto;align-content:start}
+.monri-admin-row{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:9px 10px;border:1px solid var(--line,#9995);border-radius:10px;min-width:0}
+.monri-admin-identity{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.monri-admin-identity small{opacity:.76}
+.monri-admin-controls{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;flex-shrink:0}
+.monri-admin-add .admin-task-entry-button,.monri-admin-controls .admin-task-entry-button{width:auto;padding:7px 10px;font-size:.84rem;min-height:34px}
+.monri-admin-request{align-items:flex-start;flex-direction:column}
+.monri-admin-footer{padding-top:2px}
+.admin-task-entry{display:grid;gap:8px}
+@media(min-width:950px){.admin-task-entry{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){
+  #monriTeamDialog{width:min(560px,calc(100vw - 22px));padding:14px}
+  .monri-admin-grid{grid-template-columns:1fr;gap:10px}
+  .monri-admin-roster{max-height:none;overflow:visible}
+  .monri-admin-grid .monri-admin-panel:nth-child(2){grid-row:1}
+}
+@media(max-width:430px){
+  .monri-admin-row{align-items:flex-start;flex-direction:column}
+  .monri-admin-controls{justify-content:flex-start}
+  .monri-admin-panel{padding:10px}
+}
 </style>
 </head>
 <body class="guest-mode">
@@ -772,8 +800,10 @@ themeButton.addEventListener('click',()=>setTheme(document.documentElement.datas
 
 const CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vT2lGcst3ZterMImZCNRHFcLR_MU5TBt41siaBujw0lbR0OvxUQXno8xFoJmfOiSI34hSJ_toF9JYJC/pub?output=csv';
 const TASKS_GID='';
-const API_URL='https://script.google.com/macros/s/AKfycbykbQO3RciOCKVxIFP2RtevxYb3EKEWeQFE63j7yBs5NipA2sOZ8ZcfKqUrjSr7tI_2/exec';
+const API_URL='https://script.google.com/macros/s/AKfycbwbynx8CDL9Ikg2Q6VuZaEq7nE0llvD4u1QNuG7fmfg-tx3JzrOlokb8IXIuKjhP9Nv/exec';
 
+let monriRole='', monriTeam=[], monriReports=[], monriNames={}, monriLinked=false;
+const isAdmin=()=>monriRole==='admin';
 const KINDS=['Клін','Переклад','Тайп','Звуки'];
 const ST=['В процесі','Завершено','Покинуто'];
 const OR=['Онгоінг','Завершено','Перерва'];
@@ -892,7 +922,7 @@ function holdBreak(x,weeks){
 
 let autoBusy=false;
 async function autoRun(){
-  if(autoBusy||!edit||me!=='Адмінікс'||!tasks||pending)return;
+  if(autoBusy||!edit||!isAdmin()||!tasks||pending)return;
   autoBusy=true;
   const added=[];
   try{
@@ -1140,7 +1170,7 @@ function teamDeadlineLabel(value){
   return 'Залишилося '+diff+' дн.';
 }
 function openAdminActiveTasks(){
-  if(String(me)!=='Адмінікс')return;
+  if(!isAdmin())return;
   $('taskHistoryTitle').textContent='Завдання команди';
   const content=$('taskHistoryContent');content.replaceChildren();
   const tasks=assignments.filter(t=>t.state==='Виконано'||(t.state==='У роботі'&&!isPublishedAssignment(t)));
@@ -1273,12 +1303,17 @@ function renderProfileIntro(overdue){
   const own=assignments.filter(t=>t.owner===String(me));
   const activeOwn=own.filter(t=>!isPublishedAssignment(t));
   const completed=own.filter(t=>t.state==='Виконано');const counts=[['Усього виконано',completed.length,'all'],['За тиждень',completed.filter(t=>inKyivPeriod(t.completed,'week',now)).length,'week'],['За місяць',completed.filter(t=>inKyivPeriod(t.completed,'month',now)).length,'month'],['У роботі',activeOwn.filter(t=>t.state==='У роботі').length,'active'],['Мої тайтли',myTitles.length,'titles']];
-  const statsSection=el('section',null,'profile-stats-static');const grid=el('div',null,'profile-summary');for(const [label,num,type] of counts){const box=el(type?'button':'div',null,type?'profile-stat-clickable':'profile-stat-static');if(type){box.type='button';box.setAttribute('aria-label','Переглянути: '+label);box.onclick=()=>openTaskHistory(type)}box.append(el('strong',String(num)),el('span',label));grid.append(box)}statsSection.append(grid);root.append(statsSection);if(String(me)==='Адмінікс'){
+  const statsSection=el('section',null,'profile-stats-static');const grid=el('div',null,'profile-summary');for(const [label,num,type] of counts){const box=el(type?'button':'div',null,type?'profile-stat-clickable':'profile-stat-static');if(type){box.type='button';box.setAttribute('aria-label','Переглянути: '+label);box.onclick=()=>openTaskHistory(type)}box.append(el('strong',String(num)),el('span',label));grid.append(box)}statsSection.append(grid);root.append(statsSection);if(isAdmin()){
     const adminTools=el('div',null,'admin-task-entry');
     const button=el('button',null,'admin-task-entry-button');button.type='button';
     button.append(notificationIcon('clock'),document.createTextNode(' Завдання команди'));
-    button.onclick=openAdminActiveTasks;adminTools.append(button);root.append(adminTools);
+    button.onclick=openAdminActiveTasks;adminTools.append(button);
+    adminTools.append(monriBtn('Команда і запити'+(monriReports.length?' ('+monriReports.length+')':''),monriOpenTeam));
+    const sentNotice=monriBtn('Надіслані нагадування',()=>openNotifications('sent'));sentNotice.dataset.notificationTrigger='1';adminTools.append(sentNotice);
+    root.append(adminTools);
   }
+  if(isAdmin())root.append(monriBtn('Змінити пароль',monriPasswordUI));
+  root.append(monriBtn(monriLinked?'✓ Telegram прив’язано':'Прив’язати Telegram',monriOpenLink,monriLinked));
   root.append(el('p','Тут відображаються лише тайтли, які ви додали до свого кабінету.','profile-note'));
 }
 function myTasksPanel(x){
@@ -1327,7 +1362,7 @@ function myTasksPanel(x){
   sel.onchange=refresh;refresh();return wrap;
 }
 function openAssignmentInfo(t){
-  const mine=String(t.owner)===String(me),admin=String(me)==='Адмінікс';
+  const mine=String(t.owner)===String(me),admin=isAdmin();
   const dialog=el('dialog',null,'mytask-dialog assignment-info-dialog'),wrap=el('div',null,'assignment-info-body');
   const header=el('div',null,'assignment-info-header'),title=el('h2','◷ Розділ '+t.chapter+' · '+(t.label||t.kind));
   const close=el('button','×','assignment-info-close');close.type='button';close.setAttribute('aria-label','Закрити');close.onclick=()=>dialog.close();header.append(title,close);wrap.append(header);
@@ -1341,6 +1376,12 @@ function openAssignmentInfo(t){
     actionButton('Змінити дедлайн',()=>{dialog.close();openDeadlineEditor(t)},'assignment-info-half');
     actionButton('Відмовитися від завдання',()=>{if(confirm('Відмовитися від цього завдання?')){dialog.close();act({action:'myTask',operation:'remove',id:t.id},'Ви відмовилися від завдання')}},'assignment-info-full');
   }else if(admin){
+    actionButton('Змінити дедлайн',()=>{dialog.close();openDeadlineEditor(t)},'assignment-info-full');
+    if(t.kind!=='Власне')actionButton('Звільнити завдання',()=>{
+      if(confirm('Зняти призначення, щоб завдання могла взяти інша учасниця?')){
+        dialog.close();act({action:'myTask',operation:'remove',id:t.id},'Завдання звільнено');
+      }
+    },'assignment-info-full');
     const remind=actionButton('Нагадати',()=>{remind.disabled=true;act({action:'remindTask',id:t.id},'Нагадування надіслано').finally(()=>{remind.disabled=false;dialog.close()})},'assignment-info-full');remind.prepend(notificationIcon());remind.classList.add('assignment-remind-button');
   }
   if(actions.children.length)wrap.append(actions);
@@ -1390,10 +1431,10 @@ function notificationIcon(kind='bell'){
 }
 function renderNotifications(){
   const pop=$('notificationPopover');pop.replaceChildren();
-  const top=el('div',null,'popover-head'),heading=el('strong','Сповіщення'),close=el('button','×');close.type='button';close.setAttribute('aria-label','Закрити сповіщення');close.onclick=()=>{pop.hidden=true;$('bellView').setAttribute('aria-expanded','false')};top.append(heading,close);pop.append(top);
+  const top=el('div',null,'popover-head'),heading=el('strong','Сповіщення'),close=el('button','×');close.type='button';close.setAttribute('aria-label','Закрити сповіщення');close.onclick=closeNotifications;top.append(heading,close);pop.append(top);
   const now=Date.now(),list=assignments.filter(t=>t.owner===String(me)&&!isPublishedAssignment(t)&&t.state==='У роботі'&&new Date(t.due).getTime()-now<=3*86400000).sort((a,b)=>new Date(a.due)-new Date(b.due));
-  const isAdmin=String(me)==='Адмінікс';
-  if(isAdmin){
+  const admin=isAdmin();
+  if(admin){
     const tabs=el('div',null,'notification-tabs');
     for(const [key,label] of [['received','Отримані'],['sent','Надіслані']]){
       const button=el('button',label,'notification-tab'+(adminNotificationTab===key?' active':''));
@@ -1405,7 +1446,7 @@ function renderNotifications(){
   function reminderCard(reminder,sent){
     const line=el('article',null,'notification-card notification-reminder notification-compact');
     const head=el('div',null,'notification-compact-head'),mark=el('span',null,'notification-compact-icon');mark.append(notificationIcon(reminder.readAt?'check':'bell'));
-    const heading=el('strong',sent?'Нагадування для '+memberNick(reminder.owner):'Нагадування від адміністратора');head.append(mark,heading);line.append(head);
+    const heading=el('strong',sent?'Нагадування для '+memberNick(reminder.owner)+' · '+memberNick(reminder.sender||'Адмінікс'):'Нагадування від '+memberNick(reminder.sender||'Адмінікс'));head.append(mark,heading);line.append(head);
     line.append(el('div',reminder.name+' · Розділ '+reminder.chapter,'notification-compact-title'));
     const foot=el('div',null,'notification-compact-foot');
     const details=el('span',(reminder.label||'Завдання')+' · Дедлайн: '+formatDue(reminder.due),'notification-compact-details');foot.append(details);
@@ -1414,7 +1455,7 @@ function renderNotifications(){
     else{const ack=el('button','Прочитано','notification-ack notification-compact-ack');ack.type='button';ack.onclick=()=>{ack.disabled=true;act({action:'readReminder',id:reminder.id},'Нагадування прочитано').finally(()=>{ack.disabled=false})};foot.append(ack)}
     line.append(foot);return line;
   }
-  if(isAdmin&&adminNotificationTab==='sent'){
+  if(admin&&adminNotificationTab==='sent'){
     if(!sentTaskReminders.length)pop.append(el('p','Надісланих нагадувань поки немає.','profile-note'));
     for(const reminder of sentTaskReminders)pop.append(reminderCard(reminder,true));
     return;
@@ -1430,18 +1471,29 @@ $('brandHome').onclick=()=>switchView('home');
 $('brandHome').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('brandHome').click()}};
 let profileStatsOpen=false;
 function closeAccountMenu(){const m=$('accountMenu');m.hidden=true;$('profileView').setAttribute('aria-expanded','false')}
+function closeNotifications(){ $('notificationPopover').hidden=true;$('bellView').setAttribute('aria-expanded','false'); }
+function openNotifications(tab){
+  if(!edit)return;
+  closeAccountMenu();
+  if(tab)adminNotificationTab=(tab==='sent'&&isAdmin())?'sent':'received';
+  const pop=$('notificationPopover');
+  pop.hidden=false;
+  renderNotifications();
+  $('bellView').setAttribute('aria-expanded','true');
+  if(tab)pop.querySelector('.popover-head button')?.focus({preventScroll:true});
+}
 $('bellView').setAttribute('aria-expanded','false');
 $('profileView').setAttribute('aria-haspopup','menu');$('profileView').setAttribute('aria-expanded','false');
 $('profileView').setAttribute('aria-label','Меню профілю');
-$('profileView').onclick=e=>{e.stopPropagation();$('notificationPopover').hidden=true;const m=$('accountMenu');m.hidden=!m.hidden;$('profileView').setAttribute('aria-expanded',String(!m.hidden))};
+$('profileView').onclick=e=>{e.stopPropagation();closeNotifications();const m=$('accountMenu');m.hidden=!m.hidden;$('profileView').setAttribute('aria-expanded',String(!m.hidden))};
 $('accountProfile').onclick=()=>{closeAccountMenu();switchView('profile')};
 $('accountLogout').onclick=()=>{closeAccountMenu();$('edit').click()};
 document.addEventListener('click',e=>{if(!$('accountMenu').hidden&&!$('accountMenu').contains(e.target)&&!$('profileView').contains(e.target))closeAccountMenu()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAccountMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAccountMenu();closeNotifications()}});
 // Зберігаємо екран також перед оновленням / закриттям вкладки.
 window.addEventListener('pagehide',()=>{if(edit)setView(viewMode)});
-$('bellView').onclick=e=>{e.stopPropagation();closeAccountMenu();const pop=$('notificationPopover');pop.hidden=!pop.hidden;if(!pop.hidden)renderNotifications();$('bellView').setAttribute('aria-expanded',String(!pop.hidden))};
-document.addEventListener('click',e=>{const pop=$('notificationPopover');if(!pop.hidden&&!pop.contains(e.target)&&!$('bellView').contains(e.target)){pop.hidden=true;$('bellView').setAttribute('aria-expanded','false')}});
+$('bellView').onclick=e=>{e.stopPropagation();if($('notificationPopover').hidden)openNotifications();else closeNotifications()};
+document.addEventListener('click',e=>{const pop=$('notificationPopover');if(!pop.hidden&&!pop.contains(e.target)&&!$('bellView').contains(e.target)&&!e.target.closest('[data-notification-trigger]'))closeNotifications()});
 
 let viewTransitionTimer=0,authTransitionTimer=0;
 function motionEnabled(){return !window.matchMedia('(prefers-reduced-motion: reduce)').matches}
@@ -1477,7 +1529,7 @@ function render(){
   // Не переносимо панель під час введення: переміщення DOM-вузла скидає фокус пошуку.
   const toolbarAnchor=edit&&viewMode==='profile' ? $('profileIntro') : $('msg');
   if(toolbar.previousElementSibling!==toolbarAnchor) toolbarAnchor.after(toolbar);
-  if(!edit){$('list').replaceChildren();$('profileIntro').replaceChildren();$('notificationPopover').hidden=true;return}
+  if(!edit){$('list').replaceChildren();$('profileIntro').replaceChildren();$('bellView').hidden=true;$('profileView').hidden=true;closeNotifications();return}
   totals();
   $('fold').hidden=!tasks;
   $('edit').hidden=true;
@@ -1507,9 +1559,9 @@ function render(){
       if(!edit)a.append(el('p',info(x),'info'));
       a.append(l);
       if(edit){
-      if(me==='Адмінікс'){const eb=el('button','✎ Редагувати тайтл','edit-title');eb.type='button';eb.onclick=()=>openTitleEditor(x);a.append(eb)}
+      if(isAdmin()){const eb=el('button','✎ Редагувати тайтл','edit-title');eb.type='button';eb.onclick=()=>openTitleEditor(x);a.append(eb)}
       a.append(stat(x));
-      if(me==='Адмінікс')a.append(schedBox(x));
+      if(isAdmin())a.append(schedBox(x));
       a.append(nums(x));
     }
       if(viewMode==='profile'){a.append(myTasksPanel(x));return a}
@@ -1546,7 +1598,7 @@ function showReminderToast(reminder){
   close.onclick=e=>{e.stopPropagation();hideReminderToast()};
   const progress=el('span',null,'reminder-toast-progress');
   node.append(symbol,body,close,progress);
-  node.onclick=e=>{if(e.target===close)return;hideReminderToast();closeAccountMenu();$('notificationPopover').hidden=false;renderNotifications();$('bellView').setAttribute('aria-expanded','true')};
+  node.onclick=e=>{if(e.target===close)return;e.stopPropagation();hideReminderToast();openNotifications('received')};
   // Два кадри гарантують, що браузер встигне застосувати початковий стан.
   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!node.hidden)node.classList.add('visible')}));
   reminderToastTimer=setTimeout(hideReminderToast,5000);
@@ -1563,14 +1615,18 @@ function detectNewReminders(next){
 }
 function apply(r){
   if(r.error)throw new Error(r.error);
+  monriRole=r.role||'';monriTeam=r.team||[];monriReports=r.reports||[];monriNames=r.memberNames||{};monriLinked=!!r.telegramLinked;
   items=parseStats(r.stats);
   tasks=pw&&r.tasks?parseTasks(r.tasks):null;
   const nextReminders=Array.isArray(r.taskReminders)?r.taskReminders:[];
   detectNewReminders(nextReminders);taskReminders=nextReminders;sentTaskReminders=Array.isArray(r.sentTaskReminders)?r.sentTaskReminders:[];assignments=Array.isArray(r.assignments)?r.assignments:[];myTitles=Array.isArray(r.myTitles)?r.myTitles:[];
   if(!tasks)chaps=new Map();
+  if(edit&&!$('notificationPopover').hidden)renderNotifications();
+  if(typeof undoUserSelect!=='undefined'&&isAdmin())monriUndoUsers();
   render();
 }
 function logout(){
+  monriRole="";monriTeam=[];monriReports=[];monriNames={};monriLinked=false;
   hideReminderToast();reminderKnownIds=null;reminderKnownUser=null;adminNotificationTab="received";
   closeAccountMenu();
   clearTimeout(viewTransitionTimer);clearTimeout(authTransitionTimer);document.body.classList.remove('motion-leaving','motion-entering');
@@ -1691,14 +1747,14 @@ $('fp').onsubmit=async e=>{
 $('guestForm').onsubmit=e=>{e.preventDefault();$('guestError').textContent='';$('pw').value=$('guestPassword').value;$('guestSubmit').disabled=true;$('fp').requestSubmit()};
 
 const MEMBER_NICKS=["Кроля", "Руся", "Маша", "Маргарита", "Христя", "Сінко", "Ліза", "Марта", "Аскорбінкі", "Надя", "Тася", "христя.", "Влада", "Соля", "Яна", "Валерія", "Вімун", "Пінгвін", "Ляля", "Ваня", "Таббі", "Лі"];
-const memberNick=id=>/^\d+$/.test(String(id))?(MEMBER_NICKS[Number(id)-1]||'Учасник №'+id):String(id);
+const memberNick=id=>monriNames[String(id)]||(/^\d+$/.test(String(id))?(MEMBER_NICKS[Number(id)-1]||'Учасник №'+id):String(id));
 const undoUserSelect=$('undo-user');
 for(let i=1;i<=MEMBER_NICKS.length;i++){const o=document.createElement('option');o.value=String(i);o.textContent=memberNick(i);undoUserSelect.append(o)}
 undoUserSelect.insertAdjacentHTML('beforeend','<option value="Адмінікс">Адмінікс</option>');
-$('logb').onclick=()=>{$('lerr').textContent='';$('bulk-undo').hidden=me!=='Адмінікс';$('dl').showModal();showLog()};
+$('logb').onclick=()=>{$('lerr').textContent='';$('bulk-undo').hidden=!isAdmin();$('dl').showModal();showLog()};
 $('lc').onclick=()=>shut($('dl'));
 async function undoPeriodUI(hours){
-  if(me!=='Адмінікс')return;
+  if(!isAdmin())return;
   const period=hours===1?'останню годину':'останню добу';
   const target=undoUserSelect.value;
   if(!confirm('Скасувати зміни за '+period+'?'))return;
@@ -1730,7 +1786,7 @@ function showLog(){
       tr.append(el('td',t),el('td',(u==='адмін'?'Адмінікс':memberNick(u))),el('td',what),el('td',change));
       const d=el('td');
       if(done){const b=el('button','Відкочено','undo-action is-done');b.type='button';b.disabled=true;d.append(b)}
-      else if(me==='Адмінікс'&&(a=='Завдання'||a=='Число'||a=='Статус'||a=='Розділ'||a=='Розділи'||a=='Новий тайтл'||a=='Редагування тайтлу')){
+      else if(isAdmin()&&(a=='Завдання'||a=='Число'||a=='Статус'||a=='Розділ'||a=='Розділи'||a=='Новий тайтл'||a=='Редагування тайтлу')){
         const b=el('button',a==='Розділ'||a==='Розділи'?'Відкотити створення':'Відкотити','undo-action');b.type='button';
         b.onclick=()=>{
           if((a==='Розділ'||a==='Розділи')&&!confirm('Відкотити створення розділу та видалити його із завдань?'))return;
@@ -1748,7 +1804,7 @@ function showLog(){
 
 let editingTitle=null;
 function openTitleEditor(x){
-  if(me!=='Адмінікс')return;
+  if(!isAdmin())return;
   editingTitle=x.n;
   const f=$('fe');
   f.elements.namedItem('n').value=x.n;
@@ -1761,7 +1817,7 @@ function openTitleEditor(x){
 $('ec').onclick=()=>shut($('de'));
 $('fe').onsubmit=async e=>{
   e.preventDefault();
-  if(me!=='Адмінікс'||!editingTitle)return;
+  if(!isAdmin()||!editingTitle)return;
   const f=$('fe'),n=f.elements.namedItem('n').value.trim(),u=f.elements.namedItem('u').value.trim(),w=f.elements.namedItem('w').value.trim();
   if(!n){$('eerr').textContent='Введіть назву';return}
   if(items.some(x=>x.n!==editingTitle&&x.n.toLowerCase()===n.toLowerCase())){$('eerr').textContent='Такий тайтл уже існує';return}
@@ -1805,6 +1861,167 @@ load(true);
 setInterval(()=>{
   if(API_URL&&!pending&&!document.querySelector('dialog[open]')&&document.activeElement.tagName!=='INPUT')load();
 },15000);
+
+function monriBtn(label,work,disabled=false){
+  const button=el('button',label,'admin-task-entry-button');button.type='button';button.disabled=disabled;
+  button.addEventListener('click',async()=>{
+    button.disabled=true;
+    try{await work();}catch(e){toast(e.message||'Не вдалося виконати дію',true);}
+    finally{button.disabled=disabled;}
+  });
+  return button;
+}
+function monriUndoUsers(){
+  const selected=undoUserSelect.value;
+  for(const existing of [...undoUserSelect.querySelectorAll('[data-monri-user]')])existing.remove();
+  for(const a of monriTeam){
+    if([...undoUserSelect.options].some(o=>o.value===a.id)) continue;
+    const o=el('option',a.nick);o.value=a.id;o.dataset.monriUser='1';undoUserSelect.append(o);
+  }
+  if([...undoUserSelect.options].some(o=>o.value===selected))undoUserSelect.value=selected;
+}
+function monriDialog(id,title){
+  let d=$(id);
+  if(!d){
+    d=el('dialog');d.id=id;
+    if(id!=='monriTeamDialog')Object.assign(d.style,{maxWidth:'min(94vw,560px)',maxHeight:'85dvh',overflow:'auto'});
+    d.addEventListener('click',e=>{if(e.target===d)d.close()});
+    document.body.append(d);
+  }
+  const box=el('div');box.style.display='grid';box.style.gap='10px';
+  box.append(el('h3',title));d.replaceChildren(box);
+  if(!d.open)d.showModal();
+  return {d,box};
+}
+function monriShowSecret(title,note,value,openLink=false){
+  const {d,box}=monriDialog('monriSecret',title);
+  box.append(el('p',note));
+  const result=el('input');result.autocomplete='off';result.readOnly=true;result.value=value;result.style.width='100%';
+  box.append(result);
+  if(openLink){
+    const link=el('a','Відкрити Telegram');link.href=value;link.target='_blank';link.rel='noopener noreferrer';
+    box.append(link);
+  }
+  box.append(monriBtn('Копіювати',async()=>{
+    if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);toast('Скопійовано');}
+    else{result.focus();result.select();}
+  }),monriBtn('Готово',()=>d.close()));
+  d.addEventListener('close',()=>{result.value='';box.replaceChildren();if($('monriTeamDialog')?.open)$('monriTeamDialog').focus();},{once:true});
+}
+async function monriOpenLink(){
+  const r=await send({action:'monriLink'});
+  if(r.linked){await load();return;}
+  if(!/^https:\/\/t\.me\/[A-Za-z0-9_]+\?start=[a-f0-9]+$/.test(r.url||''))throw Error('Не вдалося створити посилання');
+  monriShowSecret('Прив’язати Telegram','Відкрий посилання в Telegram і натисни «Старт». Посилання одноразове й діє 10 хвилин.',r.url,true);
+}
+async function monriTeamAction(payload){
+  const r=await send({action:'monriTeam',...payload});
+  if(r.stats)apply(r);
+  monriRenderTeam();
+}
+async function monriOpenTeam(){await load();if(isAdmin())monriRenderTeam();}
+function monriRenderTeam(){
+  if(!isAdmin())return;
+  const {d,box}=monriDialog('monriTeamDialog','Команда і запити');
+  box.classList.add('monri-admin-shell');
+  const grid=el('div',null,'monri-admin-grid'), members=el('section',null,'monri-admin-panel'), requests=el('section',null,'monri-admin-panel');
+  const nick=el('input');nick.placeholder='Нік нової учасниці';nick.maxLength=42;nick.setAttribute('aria-label','Нік нової учасниці');
+  const form=el('form',null,'monri-admin-add');
+  const add=monriBtn('Додати учасницю',()=>{if(!nick.value.trim())throw Error('Введи нік');monriManagedPasswordUI({nick:nick.value.trim()});});
+  form.onsubmit=e=>{e.preventDefault();add.click()};
+  form.append(nick,add);
+  members.append(el('h4','Учасниці · '+monriTeam.length),form);
+  const roster=el('div',null,'monri-admin-roster');
+  for(const a of monriTeam){
+    const row=el('article',null,'monri-admin-row'), title=el('div',null,'monri-admin-identity'), controls=el('div',null,'monri-admin-controls');
+    title.append(el('strong',a.nick),el('small',(a.role==='admin'?'адміністраторка · ':'')+(a.active?'активна':'без доступу')+(a.linked?' · Telegram':'')));
+    if(a.passwordAvailable)controls.append(monriBtn('Показати пароль',()=>monriRevealPassword(a)));
+    if(a.role==='member')controls.append(monriBtn(a.active?'Змінити пароль':'Повернути доступ',()=>monriManagedPasswordUI(a)));
+    if(a.role==='member'&&a.active)controls.append(monriBtn('Вимкнути доступ',()=>monriDisableConfirm(a)));
+    row.append(title,controls);roster.append(row);
+  }
+  members.append(roster);
+  requests.append(el('h4','Запити на підтвердження · '+monriReports.length));
+  const queue=el('div',null,'monri-admin-roster');
+  if(!monriReports.length)queue.append(el('p','Нових запитів немає.','profile-note'));
+  for(const report of monriReports){
+    const row=el('article',null,'monri-admin-row monri-admin-request'), title=el('div',null,'monri-admin-identity'), controls=el('div',null,'monri-admin-controls');
+    title.append(el('strong',report.name+' · розділ '+report.chapter),el('small',report.nick+' · '+report.kind));
+    for(const [text,approve] of [['Підтвердити',true],['Відхилити',false]])controls.append(monriBtn(text,async()=>{
+      const r=await send({action:'monriResolve',id:report.id,approve});
+      if(r.stats)apply(r);monriRenderTeam();toast(approve?'Зараховано':'Відхилено');
+    }));
+    row.append(title,controls);queue.append(row);
+  }
+  requests.append(queue);
+  const actions=el('div',null,'monri-admin-controls monri-admin-footer');
+  actions.append(monriBtn('Оновити список',async()=>{await load();if(isAdmin())monriRenderTeam();else d.close();}),monriBtn('Закрити',()=>d.close()));
+  grid.append(members,requests);box.append(grid,actions);
+}
+function monriDisableConfirm(a){
+  const {d,box}=monriDialog('monriDisable', 'Вимкнути доступ: '+a.nick+'?');
+  const total=assignments.filter(t=>t.owner===a.id&&t.state==='У роботі'&&t.kind!=='Власне').length;
+  box.append(el('p','Доступ до змін на сайті й через бота зникне одразу. Виконане лишиться в історії. Активних спільних завдань: '+total+'.'));
+  if(total)box.append(monriBtn('Вимкнути й звільнити завдання',async()=>{await monriTeamAction({operation:'remove',id:a.id,release:true});d.close();}));
+  box.append(monriBtn(total?'Вимкнути, лишити завдання':'Вимкнути доступ',async()=>{await monriTeamAction({operation:'remove',id:a.id,release:false});d.close();}),
+    monriBtn('Назад',()=>d.close()));
+}
+function monriPasswordFields(box,label){
+  const add=(name,autocomplete)=>{
+    const line=el('label',name), input=el('input');input.type='password';
+    input.autocomplete=autocomplete;input.minLength=8;input.maxLength=160;
+    input.setAttribute('aria-label',name);input.style.width='100%';
+    line.append(input);box.append(line);return input;
+  };
+  const password=add(label,'new-password'), again=add('Повтори пароль','new-password');
+  return {
+    value(){
+      if(password.value.length<8)throw Error('Пароль має містити щонайменше 8 символів');
+      if(password.value!==password.value.trim())throw Error('Прибери пробіли на початку або в кінці пароля');
+      if(password.value!==again.value)throw Error('Паролі не збігаються');
+      return password.value;
+    },
+    clear(){password.value='';again.value='';}
+  };
+}
+async function monriRequirePasswordVersion(key){
+  const r=await send({action:'check',key});
+  // unauthenticated release check is handled separately before redeem; check requires authorization.
+  if(Number(r.ver)<15||!r.ver)throw Error('Спочатку онови розгортання Apps Script до версії з вибором пароля');
+}
+function monriPasswordUI(){
+  if(!edit||!pw||!isAdmin())return;
+  const {d,box}=monriDialog('monriPassword','Змінити пароль');
+  box.append(el('p','Пароль зміниться лише для твого акаунта. Тайтли, завдання та Telegram-прив’язка залишаться.'));
+  const fields=monriPasswordFields(box,'Новий пароль');
+  d.addEventListener('close',()=>fields.clear(),{once:true});
+  box.append(monriBtn('Зберегти пароль',async()=>{
+    const password=fields.value();
+    await monriRequirePasswordVersion(pw);
+    if(document.querySelector('dialog[open]')!==d&&!d.open)return;
+    const r=await send({action:'monriPassword',password});
+    if(!r.changed)throw Error('Сервер не підтвердив зміну пароля');
+    pw=password;
+    try{sessionStorage.setItem('pw',pw)}catch(_){}
+    fields.clear();d.close();toast('Пароль змінено');
+  }),monriBtn('Скасувати',()=>d.close()));
+}
+async function monriRevealPassword(a){
+  const r=await send({action:'monriReveal',id:a.id});
+  if(typeof r.password!=='string')throw Error('Сервер не повернув пароль');
+  monriShowSecret('Пароль · '+a.nick,'Не пересилай пароль у групу. Перегляд записано в журналі.',r.password);
+}
+function monriManagedPasswordUI(a){
+  if(!isAdmin())return;
+  const {d,box}=monriDialog('monriManagedPassword',a.id?'Пароль · '+a.nick:'Додати · '+a.nick);
+  const fields=monriPasswordFields(box,'Пароль для входу');
+  d.addEventListener('close',()=>fields.clear(),{once:true});
+  box.append(monriBtn('Зберегти',async()=>{
+    const password=fields.value();
+    await monriTeamAction(a.id?{operation:'setPassword',id:a.id,password}:{operation:'add',nick:a.nick,password});
+    d.close();toast('Збережено');
+  }),monriBtn('Скасувати',()=>d.close()));
+}
 </script>
 </body>
 </html>
