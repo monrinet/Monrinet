@@ -332,10 +332,10 @@ button.clock-inprogress{cursor:pointer}
 button.clock-inprogress:hover{background:#ffcb54!important;transform:translateY(-1px)}
 
 /* Монрінет: єдина геометрія станів і збалансована адаптивна сітка */
-#list{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:start;gap:16px}
-#list>article{min-width:0;height:auto;align-self:start}
+#list{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:stretch;gap:16px}
+#list>article{min-width:0;height:100%;align-self:stretch;box-sizing:border-box}
 #list>article .info{min-height:0}
-#list>article>details{margin-top:12px}
+#list>article>details{margin-top:auto}
 #list>article table{table-layout:fixed;width:100%;border-spacing:0}
 #list>article th,#list>article td{min-width:0;vertical-align:middle}
 #list>article td span,#list>article td button{
@@ -472,6 +472,23 @@ body.profile-mode .tools select{flex:1 1 190px}
 .task-history-table th{position:sticky;top:0;background:var(--card);z-index:1}
 @media(max-width:640px){.profile-summary>button.profile-stat-clickable,.profile-summary>div.profile-stat-static{padding:9px 5px;text-align:center}.task-history-dialog{width:96vw;padding:12px}.task-history-content{max-height:62dvh}}
 @media(prefers-reduced-motion:reduce){.profile-summary>button.profile-stat-clickable{transition:none}}
+
+/* Компактний список «Мої тайтли» у вікні особистого кабінету */
+.my-titles-list{display:grid;gap:10px;padding:2px}
+.my-title-mini{border:1px solid #9995;border-radius:13px;overflow:hidden;background:#a98caa0b}
+.my-title-mini[open]{background:#a98caa13;border-color:#b89ab577}
+.my-title-mini-summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.my-title-mini-summary::-webkit-details-marker{display:none}
+.my-title-mini-summary:after{content:'⌄';flex:none;font-size:1.3rem;transition:transform .2s;color:var(--muted,#c9aeb9)}
+.my-title-mini[open]>.my-title-mini-summary:after{transform:rotate(180deg)}
+.my-title-mini-heading{min-width:0;flex:1;display:grid;gap:4px}
+.my-title-mini-heading strong{font-size:1rem;overflow-wrap:anywhere}
+.my-title-mini-heading>span{font-size:.83rem;opacity:.72}
+.my-title-mini-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.my-title-mini-chips span{border:1px solid #9995;border-radius:999px;padding:5px 9px;font-size:.78rem;white-space:nowrap}
+.my-title-mini-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px 16px;border-top:1px solid #9994}
+.my-title-mini-stat{display:grid;gap:5px;min-width:0}.my-title-mini-stat span{font-size:.78rem;opacity:.75}.my-title-mini-stat strong{font-size:1.18rem}
+@media(max-width:640px){.my-title-mini-summary{padding:12px;flex-wrap:wrap}.my-title-mini-heading{flex-basis:calc(100% - 35px)}.my-title-mini-chips{justify-content:flex-start;order:3;flex-basis:100%}.my-title-mini-details{padding:12px;gap:6px}}
 </style>
 </head>
 <body class="guest-mode">
@@ -950,6 +967,34 @@ function formatDue(value){const d=new Date(value);return Number.isNaN(d.getTime(
 function isPublishedAssignment(t){const title=items.find(x=>x.n===t.name);return !!title&&Number(t.chapter)<=title.p}
 function myTaskItems(x){return assignments.filter(t=>t.owner===String(me)&&t.name===x.n&&t.state==='У роботі'&&Number(t.chapter)>x.p)}
 function openTaskHistory(type){
+  if(type==='titles'){
+    const selected=items.filter(x=>myTitles.includes(x.n));
+    $('taskHistoryTitle').textContent='Мої тайтли';
+    $('taskHistorySubtitle').textContent='Тайтли учасника · '+memberNick(me)+' · '+selected.length;
+    const content=$('taskHistoryContent');content.replaceChildren();
+    if(!selected.length){content.append(el('p','Ви ще не додали жодного тайтлу до особистого кабінету.','profile-note'))}
+    else{
+      const list=el('div',null,'my-titles-list');
+      for(const x of selected){
+        const active=assignments.filter(t=>t.owner===String(me)&&t.name===x.n&&t.state==='У роботі'&&!isPublishedAssignment(t)).length;
+        const card=el('details',null,'my-title-mini');
+        const summary=el('summary',null,'my-title-mini-summary');
+        const title=el('div',null,'my-title-mini-heading');
+        title.append(el('strong',x.n),el('span',x.st||'—'));
+        const chips=el('div',null,'my-title-mini-chips');
+        chips.append(el('span',`${x.p} / ${x.t} викладено`),el('span',active?`${active} у роботі`:'Немає активних'));
+        summary.append(title,chips);
+        const details=el('div',null,'my-title-mini-details');
+        for(const [label,value] of [['Усього',x.t],['Перекладено',x.tr],['Викладено',x.p]]){
+          const stat=el('div',null,'my-title-mini-stat');stat.append(el('span',label),el('strong',String(value)));details.append(stat);
+        }
+        card.append(summary,details);list.append(card);
+      }
+      content.append(list);
+    }
+    $('taskHistoryDialog').showModal();
+    return;
+  }
   const now=new Date();
   const own=assignments.filter(t=>t.owner===String(me));
   const completed=own.filter(t=>t.state==='Виконано');
@@ -988,7 +1033,7 @@ function renderProfileIntro(overdue){
   const now=new Date();
   const own=assignments.filter(t=>t.owner===String(me));
   const activeOwn=own.filter(t=>!isPublishedAssignment(t));
-  const completed=own.filter(t=>t.state==='Виконано');const counts=[['Усього виконано',completed.length,'all'],['За тиждень',completed.filter(t=>inKyivPeriod(t.completed,'week',now)).length,'week'],['За місяць',completed.filter(t=>inKyivPeriod(t.completed,'month',now)).length,'month'],['У роботі',activeOwn.filter(t=>t.state==='У роботі').length,'active'],['Мої тайтли',myTitles.length,null]];
+  const completed=own.filter(t=>t.state==='Виконано');const counts=[['Усього виконано',completed.length,'all'],['За тиждень',completed.filter(t=>inKyivPeriod(t.completed,'week',now)).length,'week'],['За місяць',completed.filter(t=>inKyivPeriod(t.completed,'month',now)).length,'month'],['У роботі',activeOwn.filter(t=>t.state==='У роботі').length,'active'],['Мої тайтли',myTitles.length,'titles']];
   const statsSection=el('section',null,'profile-stats-static');const grid=el('div',null,'profile-summary');for(const [label,num,type] of counts){const box=el(type?'button':'div',null,type?'profile-stat-clickable':'profile-stat-static');if(type){box.type='button';box.setAttribute('aria-label','Переглянути: '+label);box.onclick=()=>openTaskHistory(type)}box.append(el('strong',String(num)),el('span',label));grid.append(box)}statsSection.append(grid);root.append(statsSection);
   root.append(el('p','Тут відображаються лише тайтли, які ви додали до свого кабінету.','profile-note'));
 }
