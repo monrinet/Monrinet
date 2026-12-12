@@ -440,11 +440,24 @@ body.profile-mode .tools #logb,body.profile-mode .tools #add{display:none!import
 body.profile-mode .tools input{flex:2 1 260px}
 body.profile-mode .tools select{flex:1 1 190px}
 @media(max-width:640px){body.profile-mode .tools{display:grid;grid-template-columns:1fr;gap:9px}body.profile-mode .tools input,body.profile-mode .tools select{width:100%;min-width:0;grid-column:1}}
+
+/* Вирівнювання хедера, заголовка кабінету та мобільної панелі. */
+#profileIntro>h2{font-family:Unbounded,sans-serif;font-size:clamp(1.3rem,2.8vw,1.9rem);line-height:1.35;text-align:center;margin:14px 0 20px;font-weight:700}
+.profile-stats-static{margin-top:0}
+.tools select{min-width:0;max-width:100%;padding-right:36px;background-position:right 12px center}
+@media(max-width:760px){
+ .page-head h1{font-size:clamp(1.3rem,5.6vw,1.65rem);line-height:1.2;overflow-wrap:normal}
+ .head-actions{gap:6px}
+ .head-actions .theme-toggle{width:clamp(35px,10vw,40px);height:clamp(35px,10vw,40px);min-width:clamp(35px,10vw,40px);min-height:clamp(35px,10vw,40px);padding:7px}
+ .tools select{appearance:none;-webkit-appearance:none;padding-right:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23cfaeb6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:18px}
+ body:not(.profile-mode):not(.guest-mode) .tools #add{grid-column:1/-1;width:100%;flex-basis:100%}
+}
+@media(max-width:380px){.page-head{gap:6px}.head-actions{gap:4px}.page-head h1{font-size:1.22rem}.head-actions .theme-toggle{width:34px;height:34px;min-width:34px;min-height:34px;padding:6px}}
 </style>
 </head>
 <body class="guest-mode">
 <main>
-  <div class="page-head"><h1 id="brandHome" role="button" tabindex="0">Статистика розділів</h1><div class="head-actions"><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Перемкнути тему"></button><button id="bellView" class="theme-toggle header-round" type="button" aria-label="Сповіщення" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="bellCount" class="bell-dot" hidden></span></button><button id="profileView" class="theme-toggle header-round" type="button" aria-label="Особистий кабінет" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg></button><div id="accountMenu" class="account-menu" hidden><div class="account-menu-name" id="accountMenuName"></div><button type="button" id="accountProfile">♙ Особистий кабінет</button><button type="button" id="accountLogout">↪ Вийти</button></div></div></div>
+  <div class="page-head"><h1 id="brandHome" role="button" tabindex="0">Монрінет</h1><div class="head-actions"><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Перемкнути тему"></button><button id="bellView" class="theme-toggle header-round" type="button" aria-label="Сповіщення" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="bellCount" class="bell-dot" hidden></span></button><button id="profileView" class="theme-toggle header-round" type="button" aria-label="Особистий кабінет" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg></button><div id="accountMenu" class="account-menu" hidden><div class="account-menu-name" id="accountMenuName"></div><button type="button" id="accountProfile">♙ Особистий кабінет</button><button type="button" id="accountLogout">↪ Вийти</button></div></div></div>
   <section id="guestScreen" aria-label="Вхід для команди">
   <div class="guest-wrap">
     <div class="guest-eyebrow">Командний простір</div>
@@ -462,7 +475,6 @@ body.profile-mode .tools select{flex:1 1 190px}
 </section>
   <p id="sum"></p>
   <div class="bar" id="all"></div>
-  <p>Оливкова смуга: викладено. Рожева: перекладено, але ще в запасі.</p>
   <p id="msg">Завантажую таблицю…</p>
   <div class="tools">
     <input id="q" placeholder="Пошук тайтлу">
@@ -917,7 +929,7 @@ function renderProfileIntro(overdue){
   const own=assignments.filter(t=>t.owner===String(me));
   const activeOwn=own.filter(t=>!isPublishedAssignment(t));
   const counts=[['Усього виконано',own.filter(t=>t.state==='Виконано').length],['За тиждень',own.filter(t=>t.completed&&new Date(t.completed)>=week).length],['За місяць',own.filter(t=>t.completed&&new Date(t.completed)>=month).length],['У роботі',activeOwn.filter(t=>t.state==='У роботі').length],['Мої тайтли',myTitles.length]];
-  const statsSection=el('section',null,'profile-stats-static');statsSection.append(el('h3','Моя статистика'));const grid=el('div',null,'profile-summary');for(const [label,num] of counts){const box=el('div');box.append(el('strong',String(num)),el('span',label));grid.append(box)}statsSection.append(grid);root.append(statsSection);
+  const statsSection=el('section',null,'profile-stats-static');const grid=el('div',null,'profile-summary');for(const [label,num] of counts){const box=el('div');box.append(el('strong',String(num)),el('span',label));grid.append(box)}statsSection.append(grid);root.append(statsSection);
   root.append(el('p','Тут відображаються лише тайтли, які ви додали до свого кабінету.','profile-note'));
 }
 function myTasksPanel(x){
