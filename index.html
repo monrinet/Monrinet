@@ -599,8 +599,8 @@ body.profile-mode .tools select{flex:1 1 190px}
 #list>article .mytask-actions button,#list>article .mytask-actions .mytask-remove{display:block;width:100%;min-width:0;max-width:100%;min-height:42px;flex:none;margin:0;text-align:center;white-space:normal;overflow-wrap:anywhere;}
 
 /* Коротке спливне нагадування: незалежне від стандартних повідомлень про збереження. */
-.reminder-toast{position:fixed;top:76px;right:18px;z-index:10020;width:min(350px,calc(100vw - 24px));box-sizing:border-box;padding:12px 38px 13px 13px;display:flex;align-items:center;gap:11px;border:1px solid var(--line,#ffffff35);border-radius:16px;background:var(--card,#4b2937);color:var(--text,inherit);box-shadow:0 12px 36px #0004;cursor:pointer;text-align:left;opacity:0;transform:translateY(-12px);pointer-events:none;transition:opacity .22s ease,transform .22s ease}
-.reminder-toast.visible{opacity:1;transform:translateY(0);pointer-events:auto}
+.reminder-toast{position:fixed;top:76px;right:18px;z-index:10020;width:min(350px,calc(100vw - 24px));box-sizing:border-box;padding:12px 38px 13px 13px;display:flex;align-items:center;gap:11px;border:1px solid var(--line,#ffffff35);border-radius:16px;background:var(--card,#4b2937);color:var(--text,inherit);box-shadow:0 12px 36px #0004;cursor:pointer;text-align:left;opacity:0;transform:translateY(-22px) scale(.96);pointer-events:none;transition:opacity .42s cubic-bezier(.2,.8,.2,1),transform .42s cubic-bezier(.2,.8,.2,1)}
+.reminder-toast.visible{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
 .reminder-toast[hidden]{display:none!important}
 .reminder-toast-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;background:color-mix(in srgb,currentColor 8%,transparent)}
 .reminder-toast-icon .notice-vector{width:20px;height:20px}
@@ -1284,7 +1284,7 @@ function renderNotifications(){
     for(const [key,label] of [['received','Отримані'],['sent','Надіслані']]){
       const button=el('button',label,'notification-tab'+(adminNotificationTab===key?' active':''));
       button.type='button';button.setAttribute('aria-pressed',String(adminNotificationTab===key));
-      button.onclick=()=>{adminNotificationTab=key;renderNotifications()};tabs.append(button);
+      button.onclick=e=>{e.stopPropagation();adminNotificationTab=key;renderNotifications()};tabs.append(button);
     }
     pop.append(tabs);
   }
@@ -1327,7 +1327,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAccountMenu()})
 // Зберігаємо екран також перед оновленням / закриттям вкладки.
 window.addEventListener('pagehide',()=>{if(edit)setView(viewMode)});
 $('bellView').onclick=e=>{e.stopPropagation();closeAccountMenu();const pop=$('notificationPopover');pop.hidden=!pop.hidden;if(!pop.hidden)renderNotifications();$('bellView').setAttribute('aria-expanded',String(!pop.hidden))};
-document.addEventListener('click',e=>{const pop=$('notificationPopover');if(!pop.hidden&&!pop.contains(e.target)&&!$('bellView').contains(e.target))pop.hidden=true});
+document.addEventListener('click',e=>{const pop=$('notificationPopover');if(!pop.hidden&&!pop.contains(e.target)&&!$('bellView').contains(e.target)){pop.hidden=true;$('bellView').setAttribute('aria-expanded','false')}});
 
 let viewTransitionTimer=0,authTransitionTimer=0;
 function motionEnabled(){return !window.matchMedia('(prefers-reduced-motion: reduce)').matches}
@@ -1420,11 +1420,11 @@ let reminderKnownIds=null,reminderKnownUser=null,reminderToastTimer=0,reminderTo
 function hideReminderToast(){
   clearTimeout(reminderToastTimer);clearTimeout(reminderToastHideTimer);
   const node=$('reminderToast');node.classList.remove('visible');
-  reminderToastHideTimer=setTimeout(()=>{if(!node.classList.contains('visible'))node.hidden=true},250);
+  reminderToastHideTimer=setTimeout(()=>{if(!node.classList.contains('visible'))node.hidden=true},460);
 }
 function showReminderToast(reminder){
   const node=$('reminderToast');clearTimeout(reminderToastTimer);clearTimeout(reminderToastHideTimer);
-  node.replaceChildren();node.hidden=false;
+  node.classList.remove('visible');node.replaceChildren();node.hidden=false;
   const symbol=el('span',null,'reminder-toast-icon');symbol.append(notificationIcon('bell'));
   const body=el('span',null,'reminder-toast-body');
   body.append(el('strong','Нове нагадування'),el('span',`${reminder.name} · Розділ ${reminder.chapter} · ${reminder.label||'Завдання'} · Дедлайн: ${formatDue(reminder.due)}`));
@@ -1433,7 +1433,8 @@ function showReminderToast(reminder){
   const progress=el('span',null,'reminder-toast-progress');
   node.append(symbol,body,close,progress);
   node.onclick=e=>{if(e.target===close)return;hideReminderToast();closeAccountMenu();$('notificationPopover').hidden=false;renderNotifications();$('bellView').setAttribute('aria-expanded','true')};
-  requestAnimationFrame(()=>node.classList.add('visible'));
+  // Два кадри гарантують, що браузер встигне застосувати початковий стан.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!node.hidden)node.classList.add('visible')}));
   reminderToastTimer=setTimeout(hideReminderToast,5000);
 }
 function detectNewReminders(next){
