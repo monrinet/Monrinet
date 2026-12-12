@@ -538,6 +538,51 @@ body.profile-mode .tools select{flex:1 1 190px}
 .assignment-info-actions button{white-space:normal;overflow-wrap:anywhere;min-width:0;padding:10px 8px}
 .assignment-info-full{grid-column:1/-1}
 @media(max-width:380px){.assignment-info-actions{grid-template-columns:1fr}.assignment-info-half{grid-column:1/-1}}
+
+/* Компактні сповіщення та векторні іконки */
+.notice-vector{display:block;width:19px;height:19px;flex:none}
+.assignment-remind-button{display:flex;align-items:center;justify-content:center;gap:8px}
+.assignment-remind-button .notice-vector{width:18px;height:18px}
+.notification-popover{width:min(380px,calc(100vw - 24px));padding:16px;box-sizing:border-box}
+.notification-popover .popover-head{margin-bottom:14px}
+.notification-card{padding:13px 14px;margin:9px 0;border:1px solid var(--line,#ffffff30);border-radius:13px;min-width:0;overflow-wrap:anywhere;background:color-mix(in srgb,var(--card,#3c202a) 87%,currentColor 3%)}
+.notification-reminder{border-color:color-mix(in srgb,var(--line,#ffffff30) 65%,#ac8c68 35%)}
+.notification-card-heading{display:flex;align-items:center;gap:10px;min-width:0}
+.notification-icon{width:32px;height:32px;display:grid;place-items:center;flex:none;border-radius:10px;background:color-mix(in srgb,currentColor 8%,transparent)}
+.notification-card-heading-text{display:flex;flex-direction:column;gap:1px;min-width:0}
+.notification-card-heading-text strong,.notification-card-heading>strong{font-size:.92rem;line-height:1.35}
+.notification-card-heading-text span{font-size:.75rem;color:var(--mute);line-height:1.3}
+.notification-title{font-size:.92rem;font-weight:650;line-height:1.4;margin:11px 0 7px}
+.notification-meta{display:flex;flex-wrap:wrap;gap:6px}
+.notification-meta span{padding:4px 8px;border:1px solid var(--line,#ffffff30);border-radius:8px;font-size:.76rem;line-height:1.25}
+.notification-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+.notification-date{font-size:.79rem;color:var(--mute);line-height:1.4;margin:9px 0 0}
+.notification-footer .notification-date{margin:0}
+.notification-ack{border:1px solid var(--line,#ffffff40);border-radius:9px;background:transparent;color:inherit;padding:8px 12px;font-size:.83rem;cursor:pointer;min-height:36px}
+.notification-ack:hover{background:color-mix(in srgb,currentColor 7%,transparent)}
+.notification-ack:disabled{opacity:.5;cursor:wait}
+@media(max-width:640px){.notification-popover{right:10px;left:10px;width:auto;max-height:min(75dvh,600px);padding:14px}.notification-card{padding:12px}.notification-footer{align-items:center}}
+
+/* Компактні нагадування та синхронізований статус прочитання */
+.notification-compact{padding:10px 11px;margin:7px 0;border-radius:11px}
+.notification-compact-head{display:flex;align-items:center;gap:8px;min-width:0}
+.notification-compact-head strong{font-size:.82rem;line-height:1.25;min-width:0}
+.notification-compact-icon{display:grid;place-items:center;flex:none;width:19px;height:19px;color:var(--mute)}
+.notification-compact-icon .notice-vector{width:17px;height:17px}
+.notification-compact-title{font-size:.83rem;line-height:1.3;margin:6px 0 5px;overflow-wrap:anywhere}
+.notification-compact-foot{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0}
+.notification-compact-details{font-size:.7rem;line-height:1.25;color:var(--mute);min-width:0;white-space:nowrap;letter-spacing:-.02em}
+.notification-compact-ack{padding:4px 7px;min-height:26px;font-size:.7rem;line-height:1.2;flex:none;border-radius:7px}
+.notification-compact-read{display:inline-flex;align-items:center;gap:3px;color:#72965e;font-size:.7rem;white-space:nowrap;flex:none}
+.notification-compact-read .notice-vector{width:14px;height:14px}
+.notification-compact-wait{font-size:.7rem;color:var(--mute);white-space:nowrap;flex:none}
+.notification-sent-section{margin-top:14px;padding-top:10px;border-top:1px solid var(--line,#ffffff30)}
+.notification-sent-heading{font-size:.83rem}
+@media(max-width:390px){.notification-compact{padding:9px 8px}.notification-compact-details,.notification-compact-ack,.notification-compact-read,.notification-compact-wait{font-size:.64rem}.notification-compact-foot{gap:4px}.notification-compact-ack{padding:4px 5px}}
+
+/* Особистий кабінет: кожна дія займає всю ширину картки завдання. */
+#list>article .mytask-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%;}
+#list>article .mytask-actions button,#list>article .mytask-actions .mytask-remove{display:block;width:100%;min-width:0;max-width:100%;min-height:42px;flex:none;margin:0;text-align:center;white-space:normal;overflow-wrap:anywhere;}
 </style>
 </head>
 <body class="guest-mode">
@@ -670,7 +715,7 @@ const pct=(a,b)=>b>0?Math.min(100,Math.round(a/b*100)):0;
 const bool=v=>v===true||/^(true|істина|так|1)$/i.test(String(v).trim());
 
 let items=[],tasks=null,chaps=new Map();
-let taskReminders=[],assignments=[],myTitles=[],viewMode="home",myTab=new Map();
+let taskReminders=[],sentTaskReminders=[],assignments=[],myTitles=[],viewMode="home",myTab=new Map();
 // Зберігаємо останній екран для поточного користувача.
 // localStorage — запасний варіант для мобільних браузерів, де sessionStorage
 // іноді не відновлюється після перезавантаження вкладки.
@@ -1144,7 +1189,7 @@ function openAssignmentInfo(t){
     actionButton('Змінити дедлайн',()=>{dialog.close();openDeadlineEditor(t)},'assignment-info-half');
     actionButton('Відмовитися від завдання',()=>{if(confirm('Відмовитися від цього завдання?')){dialog.close();act({action:'myTask',operation:'remove',id:t.id},'Ви відмовилися від завдання')}},'assignment-info-full');
   }else if(admin){
-    const remind=actionButton('🔔 Нагадати',()=>{remind.disabled=true;act({action:'remindTask',id:t.id},'Нагадування надіслано').finally(()=>{remind.disabled=false;dialog.close()})},'assignment-info-full');
+    const remind=actionButton('Нагадати',()=>{remind.disabled=true;act({action:'remindTask',id:t.id},'Нагадування надіслано').finally(()=>{remind.disabled=false;dialog.close()})},'assignment-info-full');remind.prepend(notificationIcon());remind.classList.add('assignment-remind-button');
   }
   if(actions.children.length)wrap.append(actions);
   dialog.append(wrap);document.body.append(dialog);dialog.onclose=()=>dialog.remove();
@@ -1185,13 +1230,40 @@ function openMyTaskForm(x,chapter,kind){
     act({action:'myTask',operation:'add',name:x.n,chapter:Number(chapter||ns[0]),kind:own?'Власне':kind,label,due:due.value+'T23:59:59'},'Завдання додано').finally(()=>dialog.close());
   };dialog.showModal();
 }
+function notificationIcon(kind='bell'){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');svg.classList.add('notice-vector');
+  const paths=kind==='check'?['M20 6 9 17l-5-5']:kind==='clock'?['M12 6v6l4 2','M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20']:['M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9','M10 21h4'];
+  for(const d of paths){const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',d);svg.append(path)}return svg;
+}
 function renderNotifications(){
   const pop=$('notificationPopover');pop.replaceChildren();
-  const top=el('div',null,'popover-head'),heading=el('strong','Сповіщення'),close=el('button','×');close.type='button';close.onclick=()=>pop.hidden=true;top.append(heading,close);pop.append(top);
+  const top=el('div',null,'popover-head'),heading=el('strong','Сповіщення'),close=el('button','×');close.type='button';close.setAttribute('aria-label','Закрити сповіщення');close.onclick=()=>{pop.hidden=true;$('bellView').setAttribute('aria-expanded','false')};top.append(heading,close);pop.append(top);
   const now=Date.now(),list=assignments.filter(t=>t.owner===String(me)&&!isPublishedAssignment(t)&&t.state==='У роботі'&&new Date(t.due).getTime()-now<=3*86400000).sort((a,b)=>new Date(a.due)-new Date(b.due));
-  if(!list.length&&!taskReminders.length)pop.append(el('p','Нових сповіщень немає.','profile-note'));
-  for(const reminder of taskReminders){const line=el('div',null,'notification-item');line.append(el('strong','🔔 Нагадування від адміністратора'),el('p',reminder.name+' · розділ '+reminder.chapter+' · '+reminder.label),el('p','Дедлайн: '+formatDue(reminder.due)));const ack=el('button','Прочитано');ack.type='button';ack.onclick=()=>act({action:'readReminder',id:reminder.id},'Нагадування прочитано').then(()=>{if(!$('notificationPopover').hidden)renderNotifications()});line.append(ack);pop.append(line)}
-  for(const t of list){const line=el('div',null,'notification-item');line.append(el('strong',t.label+' · розділ '+t.chapter),el('p',t.name+' · '+(new Date(t.due)<new Date()?'Прострочено':'Дедлайн: '+formatDue(t.due))));pop.append(line)}
+  const isAdmin=String(me)==='Адмінікс';
+  if(!list.length&&!taskReminders.length&&!(isAdmin&&sentTaskReminders.length))pop.append(el('p','Нових сповіщень немає.','profile-note'));
+  function reminderCard(reminder,sent){
+    const line=el('article',null,'notification-card notification-reminder notification-compact');
+    const head=el('div',null,'notification-compact-head'),mark=el('span',null,'notification-compact-icon');mark.append(notificationIcon(reminder.readAt?'check':'bell'));
+    const heading=el('strong',sent?'Нагадування для '+memberNick(reminder.owner):'Нагадування від адміністратора');head.append(mark,heading);line.append(head);
+    line.append(el('div',reminder.name+' · Розділ '+reminder.chapter,'notification-compact-title'));
+    const foot=el('div',null,'notification-compact-foot');
+    const details=el('span',(reminder.label||'Завдання')+' · Дедлайн: '+formatDue(reminder.due),'notification-compact-details');foot.append(details);
+    if(reminder.readAt){const done=el('span',null,'notification-compact-read');done.append(notificationIcon('check'),document.createTextNode('Прочитано'));done.title='Прочитано: '+formatDue(reminder.readAt);foot.append(done)}
+    else if(sent){foot.append(el('span','Очікує','notification-compact-wait'))}
+    else{const ack=el('button','Прочитано','notification-ack notification-compact-ack');ack.type='button';ack.onclick=()=>{ack.disabled=true;act({action:'readReminder',id:reminder.id},'Нагадування прочитано').finally(()=>{ack.disabled=false})};foot.append(ack)}
+    line.append(foot);return line;
+  }
+  for(const reminder of taskReminders)pop.append(reminderCard(reminder,false));
+  if(isAdmin&&sentTaskReminders.length){
+    const section=el('div',null,'notification-sent-section');section.append(el('strong','Надіслані нагадування','notification-sent-heading'));
+    for(const reminder of sentTaskReminders) section.append(reminderCard(reminder,true));
+    pop.append(section);
+  }
+  for(const t of list){
+    const line=el('article',null,'notification-card notification-deadline'),head=el('div',null,'notification-card-heading'),mark=el('span',null,'notification-icon');mark.append(notificationIcon('clock'));head.append(mark,el('strong',t.label+' · розділ '+t.chapter));line.append(head);
+    line.append(el('div',t.name,'notification-title'));line.append(el('p',new Date(t.due)<new Date()?'Прострочено':'Дедлайн: '+formatDue(t.due),'notification-date'));pop.append(line);
+  }
 }
 $('brandHome').onclick=()=>switchView('home');
 $('brandHome').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('brandHome').click()}};
@@ -1255,7 +1327,7 @@ function render(){
   $('accountMenuName').textContent=memberNick(me||'');if(!edit)closeAccountMenu();
   $('profileView').classList.toggle('active',viewMode==='profile');
   const overdue=assignments.filter(t=>t.owner===String(me)&&!isPublishedAssignment(t)&&t.state==='У роботі'&&new Date(t.due)<new Date());
-  const pending=assignments.filter(t=>t.owner===String(me)&&!isPublishedAssignment(t)&&t.state==='У роботі'&&new Date(t.due).getTime()-Date.now()<=3*86400000);$('bellCount').hidden=!(pending.length||taskReminders.length);
+  const pending=assignments.filter(t=>t.owner===String(me)&&!isPublishedAssignment(t)&&t.state==='У роботі'&&new Date(t.due).getTime()-Date.now()<=3*86400000);$('bellCount').hidden=!(pending.length||taskReminders.some(r=>!r.readAt));
   $('profileIntro').hidden=viewMode==='home'||!edit;
   if(edit&&viewMode!=='home')renderProfileIntro(overdue);
   const s=$('s').value,q=$('q').value.toLowerCase();
@@ -1301,14 +1373,14 @@ function apply(r){
   if(r.error)throw new Error(r.error);
   items=parseStats(r.stats);
   tasks=pw&&r.tasks?parseTasks(r.tasks):null;
-  taskReminders=Array.isArray(r.taskReminders)?r.taskReminders:[];assignments=Array.isArray(r.assignments)?r.assignments:[];myTitles=Array.isArray(r.myTitles)?r.myTitles:[];
+  taskReminders=Array.isArray(r.taskReminders)?r.taskReminders:[];sentTaskReminders=Array.isArray(r.sentTaskReminders)?r.sentTaskReminders:[];assignments=Array.isArray(r.assignments)?r.assignments:[];myTitles=Array.isArray(r.myTitles)?r.myTitles:[];
   if(!tasks)chaps=new Map();
   render();
 }
 function logout(){
   closeAccountMenu();
   clearTimeout(viewTransitionTimer);clearTimeout(authTransitionTimer);document.body.classList.remove('motion-leaving','motion-entering');
-  pw=null;me=null;edit=false;items=[];tasks=null;assignments=[];taskReminders=[];myTitles=[];setView('home');chaps=new Map();
+  pw=null;me=null;edit=false;items=[];tasks=null;assignments=[];taskReminders=[];sentTaskReminders=[];myTitles=[];setView('home');chaps=new Map();
   try{sessionStorage.removeItem('pw');sessionStorage.removeItem('u');sessionStorage.removeItem(VIEW_KEY)}catch(_){}
   try{localStorage.removeItem(VIEW_KEY)}catch(_){}
   render();
