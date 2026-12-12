@@ -583,6 +583,22 @@ body.profile-mode .tools select{flex:1 1 190px}
 /* Особистий кабінет: кожна дія займає всю ширину картки завдання. */
 #list>article .mytask-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%;}
 #list>article .mytask-actions button,#list>article .mytask-actions .mytask-remove{display:block;width:100%;min-width:0;max-width:100%;min-height:42px;flex:none;margin:0;text-align:center;white-space:normal;overflow-wrap:anywhere;}
+
+/* Коротке спливне нагадування: незалежне від стандартних повідомлень про збереження. */
+.reminder-toast{position:fixed;top:76px;right:18px;z-index:10020;width:min(350px,calc(100vw - 24px));box-sizing:border-box;padding:12px 38px 13px 13px;display:flex;align-items:center;gap:11px;border:1px solid var(--line,#ffffff35);border-radius:16px;background:var(--card,#4b2937);color:var(--text,inherit);box-shadow:0 12px 36px #0004;cursor:pointer;text-align:left;opacity:0;transform:translateY(-12px);pointer-events:none;transition:opacity .22s ease,transform .22s ease}
+.reminder-toast.visible{opacity:1;transform:translateY(0);pointer-events:auto}
+.reminder-toast[hidden]{display:none!important}
+.reminder-toast-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;background:color-mix(in srgb,currentColor 8%,transparent)}
+.reminder-toast-icon .notice-vector{width:20px;height:20px}
+.reminder-toast-body{min-width:0;flex:1;display:grid;gap:3px}
+.reminder-toast-body strong{font-size:.87rem;line-height:1.2}
+.reminder-toast-body span{font-size:.76rem;line-height:1.3;color:var(--mute);overflow-wrap:anywhere}
+.reminder-toast-dismiss{position:absolute;right:9px;top:8px;width:25px;height:25px;border:0;border-radius:7px;background:transparent;color:inherit;font-size:19px;cursor:pointer}
+.reminder-toast-progress{position:absolute;bottom:0;left:13px;right:13px;height:3px;border-radius:3px;overflow:hidden;background:color-mix(in srgb,currentColor 13%,transparent)}
+.reminder-toast-progress:before{content:'';display:block;width:100%;height:100%;background:currentColor;opacity:.5;transform-origin:left;animation:reminder-countdown 5s linear forwards}
+@keyframes reminder-countdown{to{transform:scaleX(0)}}
+@media(max-width:640px){.reminder-toast{top:64px;right:10px;width:min(350px,calc(100vw - 20px))}}
+@media(prefers-reduced-motion:reduce){.reminder-toast{transition:none}.reminder-toast-progress:before{animation:none}}
 </style>
 </head>
 <body class="guest-mode">
@@ -622,6 +638,7 @@ body.profile-mode .tools select{flex:1 1 190px}
 </main>
 
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="reminderToast" class="reminder-toast" role="status" aria-live="polite" hidden></div>
 
 <dialog id="dp">
   <form id="fp">
@@ -1369,15 +1386,47 @@ $('fold').onclick=()=>{
   $('fold').textContent=open?'Згорнути всі завдання':'Розгорнути всі завдання';
 };
 
+let reminderKnownIds=null,reminderKnownUser=null,reminderToastTimer=0,reminderToastHideTimer=0;
+function hideReminderToast(){
+  clearTimeout(reminderToastTimer);clearTimeout(reminderToastHideTimer);
+  const node=$('reminderToast');node.classList.remove('visible');
+  reminderToastHideTimer=setTimeout(()=>{if(!node.classList.contains('visible'))node.hidden=true},250);
+}
+function showReminderToast(reminder){
+  const node=$('reminderToast');clearTimeout(reminderToastTimer);clearTimeout(reminderToastHideTimer);
+  node.replaceChildren();node.hidden=false;
+  const symbol=el('span',null,'reminder-toast-icon');symbol.append(notificationIcon('bell'));
+  const body=el('span',null,'reminder-toast-body');
+  body.append(el('strong','Нове нагадування'),el('span',`${reminder.name} · Розділ ${reminder.chapter} · ${reminder.label||'Завдання'} · Дедлайн: ${formatDue(reminder.due)}`));
+  const close=el('button','×','reminder-toast-dismiss');close.type='button';close.setAttribute('aria-label','Закрити нагадування');
+  close.onclick=e=>{e.stopPropagation();hideReminderToast()};
+  const progress=el('span',null,'reminder-toast-progress');
+  node.append(symbol,body,close,progress);
+  node.onclick=e=>{if(e.target===close)return;hideReminderToast();closeAccountMenu();$('notificationPopover').hidden=false;renderNotifications();$('bellView').setAttribute('aria-expanded','true')};
+  requestAnimationFrame(()=>node.classList.add('visible'));
+  reminderToastTimer=setTimeout(hideReminderToast,5000);
+}
+function detectNewReminders(next){
+  if(!me)return;
+  const user=String(me),ids=new Set(next.map(r=>String(r.id)));
+  if(reminderKnownUser!==user){reminderKnownUser=user;reminderKnownIds=null;hideReminderToast()}
+  if(reminderKnownIds!==null){
+    const fresh=next.filter(r=>!r.readAt&&!reminderKnownIds.has(String(r.id)));
+    if(fresh.length)showReminderToast(fresh[fresh.length-1]);
+  }
+  reminderKnownIds=ids;
+}
 function apply(r){
   if(r.error)throw new Error(r.error);
   items=parseStats(r.stats);
   tasks=pw&&r.tasks?parseTasks(r.tasks):null;
-  taskReminders=Array.isArray(r.taskReminders)?r.taskReminders:[];sentTaskReminders=Array.isArray(r.sentTaskReminders)?r.sentTaskReminders:[];assignments=Array.isArray(r.assignments)?r.assignments:[];myTitles=Array.isArray(r.myTitles)?r.myTitles:[];
+  const nextReminders=Array.isArray(r.taskReminders)?r.taskReminders:[];
+  detectNewReminders(nextReminders);taskReminders=nextReminders;sentTaskReminders=Array.isArray(r.sentTaskReminders)?r.sentTaskReminders:[];assignments=Array.isArray(r.assignments)?r.assignments:[];myTitles=Array.isArray(r.myTitles)?r.myTitles:[];
   if(!tasks)chaps=new Map();
   render();
 }
 function logout(){
+  hideReminderToast();reminderKnownIds=null;reminderKnownUser=null;
   closeAccountMenu();
   clearTimeout(viewTransitionTimer);clearTimeout(authTransitionTimer);document.body.classList.remove('motion-leaving','motion-entering');
   pw=null;me=null;edit=false;items=[];tasks=null;assignments=[];taskReminders=[];sentTaskReminders=[];myTitles=[];setView('home');chaps=new Map();
@@ -1610,7 +1659,7 @@ $('fn').onsubmit=e=>{
 load(true);
 setInterval(()=>{
   if(API_URL&&!pending&&!document.querySelector('dialog[open]')&&document.activeElement.tagName!=='INPUT')load();
-},30000);
+},15000);
 </script>
 </body>
 </html>
