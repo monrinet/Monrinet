@@ -427,6 +427,19 @@ body.motion-entering:not(.guest-mode) #list article{animation:subtleReveal .38s 
 
 /* Меню акаунту і компактна статистика кабінету */
 .page-head{position:relative}.account-menu{position:absolute;z-index:150;right:0;top:calc(100% + 10px);width:min(270px,calc(100vw - 28px));padding:10px;background:var(--card,#382832);border:1px solid #9995;border-radius:14px;box-shadow:0 16px 40px #0005;transform-origin:top right;animation:accountDrop .19s ease-out both}.account-menu[hidden]{display:none!important}.account-menu-name{padding:10px 12px;border-bottom:1px solid #9994;margin-bottom:5px;font-weight:700;overflow-wrap:anywhere}.account-menu button{display:block;width:100%;padding:12px;text-align:left;background:transparent;color:inherit;border:0;border-radius:9px;cursor:pointer;font:inherit}.account-menu button:hover,.account-menu button:focus-visible{background:#9982a326}.account-menu #accountLogout{color:#e78b9d}.profile-stats-disclosure{margin:12px 0}.profile-stats-disclosure>summary{cursor:pointer;list-style:none;padding:12px 15px;border:1px solid #9995;border-radius:12px;background:var(--card,#382832);font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:12px}.profile-stats-disclosure>summary::-webkit-details-marker{display:none}.profile-stats-disclosure>summary:after{content:'⌄';transition:transform .2s}.profile-stats-disclosure[open]>summary:after{transform:rotate(180deg)}.profile-stats-disclosure .profile-summary{margin:12px 0 0}.profile-stats-disclosure[open] .profile-summary{animation:accountDrop .22s ease-out both}@keyframes accountDrop{from{opacity:0;transform:translateY(-7px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}@media(max-width:640px){.account-menu{right:0;top:calc(100% + 7px)}.profile-stats-disclosure .profile-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.profile-stats-disclosure .profile-summary>div{padding:12px;text-align:left}.profile-stats-disclosure .profile-summary span{font-size:.8rem}}@media(prefers-reduced-motion:reduce){.account-menu,.profile-stats-disclosure[open] .profile-summary{animation:none}}
+
+/* Особистий кабінет: без загального прогресу; показники постійно відкриті. */
+body.profile-mode #sum,body.profile-mode #all,body.profile-mode #all + p,
+body.alerts-mode #sum,body.alerts-mode #all,body.alerts-mode #all + p{display:none!important}
+.profile-stats-static{margin:12px 0 16px}
+.profile-stats-static h3{font-size:1rem;margin:0 0 10px;font-weight:650}
+.profile-stats-static .profile-summary{margin:0}
+body.profile-mode .tools{margin:14px 0 20px;align-items:stretch}
+body.profile-mode .tools #fold,body.profile-mode .tools #edit,
+body.profile-mode .tools #logb,body.profile-mode .tools #add{display:none!important}
+body.profile-mode .tools input{flex:2 1 260px}
+body.profile-mode .tools select{flex:1 1 190px}
+@media(max-width:640px){body.profile-mode .tools{display:grid;grid-template-columns:1fr;gap:9px}body.profile-mode .tools input,body.profile-mode .tools select{width:100%;min-width:0;grid-column:1}}
 </style>
 </head>
 <body class="guest-mode">
@@ -904,7 +917,7 @@ function renderProfileIntro(overdue){
   const own=assignments.filter(t=>t.owner===String(me));
   const activeOwn=own.filter(t=>!isPublishedAssignment(t));
   const counts=[['Усього виконано',own.filter(t=>t.state==='Виконано').length],['За тиждень',own.filter(t=>t.completed&&new Date(t.completed)>=week).length],['За місяць',own.filter(t=>t.completed&&new Date(t.completed)>=month).length],['У роботі',activeOwn.filter(t=>t.state==='У роботі').length],['Мої тайтли',myTitles.length]];
-  const disclosure=el('details',null,'profile-stats-disclosure');disclosure.open=profileStatsOpen;disclosure.ontoggle=()=>{profileStatsOpen=disclosure.open};disclosure.append(el('summary','Моя статистика'));const grid=el('div',null,'profile-summary');for(const [label,num] of counts){const box=el('div');box.append(el('strong',String(num)),el('span',label));grid.append(box)}disclosure.append(grid);root.append(disclosure);
+  const statsSection=el('section',null,'profile-stats-static');statsSection.append(el('h3','Моя статистика'));const grid=el('div',null,'profile-summary');for(const [label,num] of counts){const box=el('div');box.append(el('strong',String(num)),el('span',label));grid.append(box)}statsSection.append(grid);root.append(statsSection);
   root.append(el('p','Тут відображаються лише тайтли, які ви додали до свого кабінету.','profile-note'));
 }
 function myTasksPanel(x){
@@ -1038,12 +1051,18 @@ function authEnter(){
 }
 function render(){
   document.body.classList.toggle('guest-mode',!edit);
+  document.body.classList.toggle('profile-mode',!!edit&&viewMode==='profile');
+  document.body.classList.toggle('alerts-mode',!!edit&&viewMode==='alerts');
+  const toolbar=document.querySelector('.tools');
+  if(edit&&viewMode==='profile')$('profileIntro').after(toolbar);
+  else $('msg').after(toolbar);
   if(!edit){$('list').replaceChildren();$('profileIntro').replaceChildren();$('notificationPopover').hidden=true;return}
   totals();
   $('fold').hidden=!tasks;
   $('edit').hidden=true;
   $('edit').textContent=edit?'Вийти ('+memberNick(me||'')+')':'Увійти';
-  $('logb').hidden=!edit;$('add').hidden=!edit;
+  $('logb').hidden=!edit||viewMode!=='home';$('add').hidden=!edit||viewMode!=='home';
+  $('fold').hidden=!tasks||viewMode!=='home';
   $('profileView').hidden=!edit;$('bellView').hidden=!edit;
   $('accountMenuName').textContent=memberNick(me||'');if(!edit)closeAccountMenu();
   $('profileView').classList.toggle('active',viewMode==='profile');
