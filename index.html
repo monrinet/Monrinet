@@ -489,6 +489,55 @@ body.profile-mode .tools select{flex:1 1 190px}
 .my-title-mini-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px 16px;border-top:1px solid #9994}
 .my-title-mini-stat{display:grid;gap:5px;min-width:0}.my-title-mini-stat span{font-size:.78rem;opacity:.75}.my-title-mini-stat strong{font-size:1.18rem}
 @media(max-width:640px){.my-title-mini-summary{padding:12px;flex-wrap:wrap}.my-title-mini-heading{flex-basis:calc(100% - 35px)}.my-title-mini-chips{justify-content:flex-start;order:3;flex-basis:100%}.my-title-mini-details{padding:12px;gap:6px}}
+/* Особисті завдання: кнопка видалення займає окремий повний рядок. */
+#list>article .mytask-actions .mytask-remove{flex:1 0 100%;width:100%;margin:0;min-height:42px;text-align:center}
+/* Вертикальне центрування в компактному журналі «Мої тайтли». */
+.my-title-mini-summary{min-height:90px;align-items:center}
+.my-title-mini-heading{align-self:center;justify-content:center;line-height:1.35}
+.my-title-mini-heading strong,.my-title-mini-heading>span{line-height:1.35}
+.my-title-mini-chips{align-items:center;align-self:center}
+.my-title-mini-summary:after{align-self:center;line-height:1}
+@media(max-width:640px){.my-title-mini-summary{min-height:0}}
+
+/* Мобільні журнали особистого кабінету: той самий формат карток, що в загальному журналі. */
+@media(max-width:760px){
+  #taskHistoryDialog{box-sizing:border-box;width:calc(100vw - 16px);max-width:none;height:min(840px,calc(100dvh - 16px));max-height:calc(100dvh - 16px);padding:0;overflow:hidden;border-radius:18px;flex-direction:column}
+  #taskHistoryDialog[open]{display:flex}
+  #taskHistoryDialog>h2{flex:none;margin:0;padding:20px 14px 8px;text-align:center;font-size:clamp(1.35rem,5.5vw,1.7rem);line-height:1.25}
+  #taskHistorySubtitle{flex:none;margin:0;padding:0 14px 14px;text-align:center;overflow-wrap:anywhere}
+  #taskHistoryContent{flex:1;min-width:0;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;padding:0 12px;scrollbar-gutter:auto}
+  #taskHistoryDialog>.log-footer{flex:none;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)}
+  #taskHistoryDialog>.log-footer button{width:100%;min-height:44px}
+  #taskHistoryContent .task-history-table{display:block;width:100%;min-width:0;table-layout:auto;border-collapse:separate}
+  #taskHistoryContent .task-history-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;margin:0 0 10px;padding:12px;border:1px solid var(--line);border-radius:13px}
+  #taskHistoryContent .task-history-table tr:first-child{display:none}
+  #taskHistoryContent .task-history-table td{display:block;width:auto;min-width:0;padding:0;border:0;overflow-wrap:anywhere;line-height:1.45}
+  #taskHistoryContent .task-history-table td:nth-child(1){grid-column:1/-1;grid-row:1;font-weight:700}
+  #taskHistoryContent .task-history-table td:nth-child(2){grid-column:1;grid-row:2;color:var(--mute);font-size:.84rem}
+  #taskHistoryContent .task-history-table td:nth-child(3){grid-column:1/-1;grid-row:3;font-weight:600}
+  #taskHistoryContent .task-history-table td:nth-child(4){grid-column:1;grid-row:4;color:var(--mute);font-size:.83rem}
+  #taskHistoryContent .task-history-table td:nth-child(5){grid-column:2;grid-row:4;text-align:right;font-size:.83rem}
+  #taskHistoryContent .my-titles-list{min-width:0;padding:0 0 2px}
+  #taskHistoryContent .my-title-mini{min-width:0}
+  #taskHistoryContent .my-title-mini-summary{min-width:0}
+  #taskHistoryContent .my-title-mini-heading{min-width:0}
+  #taskHistoryContent .my-title-mini-chips span{white-space:normal;overflow-wrap:anywhere}
+}
+
+/* Спливна інформація про взяте завдання */
+.assignment-info-dialog{width:min(440px,calc(100vw - 28px));max-width:440px;box-sizing:border-box;padding:0;overflow:hidden}
+.assignment-info-dialog::backdrop{background:rgba(12,5,11,.65)}
+.assignment-info-body{padding:20px;display:grid;gap:15px;min-width:0}
+.assignment-info-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.assignment-info-header h2{font-size:1.08rem;line-height:1.4;margin:0;overflow-wrap:anywhere}
+.assignment-info-close{font-size:1.5rem;line-height:1;padding:0 6px;flex-shrink:0}
+.assignment-info-owner{display:flex;align-items:center;gap:12px;min-width:0;overflow-wrap:anywhere}
+.assignment-info-avatar{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#885b70;color:#fff}
+.assignment-info-due{margin:0;opacity:.8}
+.assignment-info-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-top:1px solid #98748655;padding-top:15px}
+.assignment-info-actions button{white-space:normal;overflow-wrap:anywhere;min-width:0;padding:10px 8px}
+.assignment-info-full{grid-column:1/-1}
+@media(max-width:380px){.assignment-info-actions{grid-template-columns:1fr}.assignment-info-half{grid-column:1/-1}}
 </style>
 </head>
 <body class="guest-mode">
@@ -621,7 +670,7 @@ const pct=(a,b)=>b>0?Math.min(100,Math.round(a/b*100)):0;
 const bool=v=>v===true||/^(true|істина|так|1)$/i.test(String(v).trim());
 
 let items=[],tasks=null,chaps=new Map();
-let assignments=[],myTitles=[],viewMode="home",myTab=new Map();
+let taskReminders=[],assignments=[],myTitles=[],viewMode="home",myTab=new Map();
 // Зберігаємо останній екран для поточного користувача.
 // localStorage — запасний варіант для мобільних браузерів, де sessionStorage
 // іноді не відновлюється після перезавантаження вкладки.
@@ -891,12 +940,10 @@ function todo(x){
       const taken=!ok&&assignments.find(t=>t.name===x.n&&t.chapter===n&&t.kind===KINDS[i]&&t.state==='У роботі');
       let m;
       if(taken){
-        m=el(edit&&taken.owner===String(me)?'button':'span','◷','clock-inprogress');
+        m=el('button','◷','clock-inprogress');
         m.title='У роботі: '+memberNick(taken.owner)+' · до '+formatDue(taken.due);
-        if(m.tagName==='BUTTON'){
-          m.type='button';
-          m.onclick=()=>confirmAssignedDone(taken);
-        }
+        m.type='button';
+        m.onclick=()=>openAssignmentInfo(taken);
       }else if(edit&&!lock){
         m=el('button',ok?'✓':'–',ok?'ok':'');m.type='button';m.onclick=()=>toggle(x,n,i,!ok);
         m.title=KINDS[i]+(ok?': зроблено':': не зроблено');
@@ -1073,14 +1120,35 @@ function myTasksPanel(x){
       card.append(el('p','Розділ '+t.chapter+' · Дедлайн: '+formatDue(t.due)+(new Date(t.due)<new Date()?' · Прострочено':' · У роботі'),'mytask-meta'));
       const actions=el('div',null,'mytask-actions');
       if(t.state!=='Виконано'){
-        const done=el('button','✓ Завершити');done.type='button';done.onclick=()=>{if(confirm('Позначити завдання виконаним?'))act({action:'myTask',operation:'complete',id:t.id,value:true},'Завдання виконано')};actions.append(done);
+        const done=el('button','Позначити виконаним');done.type='button';done.onclick=()=>{if(confirm('Позначити завдання виконаним?'))act({action:'myTask',operation:'complete',id:t.id,value:true},'Завдання виконано')};actions.append(done);
         const change=el('button','Змінити дедлайн');change.type='button';change.onclick=()=>openDeadlineEditor(t);actions.append(change);
       }
-      const remove=el('button','Прибрати');remove.type='button';remove.onclick=()=>{if(confirm('Прибрати завдання зі свого кабінету?'))act({action:'myTask',operation:'remove',id:t.id},'Завдання прибрано')};actions.append(remove);
+      const remove=el('button','Відмовитися від завдання');remove.classList.add('mytask-remove');remove.type='button';remove.onclick=()=>{if(confirm('Відмовитися від цього завдання?'))act({action:'myTask',operation:'remove',id:t.id},'Ви відмовилися від завдання')};actions.append(remove);
       card.append(actions);mine.append(card);
     }
   };
   sel.onchange=refresh;refresh();return wrap;
+}
+function openAssignmentInfo(t){
+  const mine=String(t.owner)===String(me),admin=String(me)==='Адмінікс';
+  const dialog=el('dialog',null,'mytask-dialog assignment-info-dialog'),wrap=el('div',null,'assignment-info-body');
+  const header=el('div',null,'assignment-info-header'),title=el('h2','◷ Розділ '+t.chapter+' · '+(t.label||t.kind));
+  const close=el('button','×','assignment-info-close');close.type='button';close.setAttribute('aria-label','Закрити');close.onclick=()=>dialog.close();header.append(title,close);wrap.append(header);
+  const owner=el('div',null,'assignment-info-owner'),avatar=el('span','♙','assignment-info-avatar');
+  owner.append(avatar,el('strong',memberNick(t.owner)+(mine?' (Ви)':'')));wrap.append(owner);
+  wrap.append(el('p','Дедлайн: '+formatDue(t.due),'assignment-info-due'));
+  const actions=el('div',null,'assignment-info-actions');
+  function actionButton(label,callback,cls){const b=el('button',label,cls||'');b.type='button';b.onclick=callback;actions.append(b);return b}
+  if(mine){
+    actionButton('Позначити виконаним',()=>{if(confirm('Позначити завдання виконаним?')){dialog.close();act({action:'myTask',operation:'complete',id:t.id,value:true},'Завдання виконано')}},'assignment-info-half');
+    actionButton('Змінити дедлайн',()=>{dialog.close();openDeadlineEditor(t)},'assignment-info-half');
+    actionButton('Відмовитися від завдання',()=>{if(confirm('Відмовитися від цього завдання?')){dialog.close();act({action:'myTask',operation:'remove',id:t.id},'Ви відмовилися від завдання')}},'assignment-info-full');
+  }else if(admin){
+    const remind=actionButton('🔔 Нагадати',()=>{remind.disabled=true;act({action:'remindTask',id:t.id},'Нагадування надіслано').finally(()=>{remind.disabled=false;dialog.close()})},'assignment-info-full');
+  }
+  if(actions.children.length)wrap.append(actions);
+  dialog.append(wrap);document.body.append(dialog);dialog.onclose=()=>dialog.remove();
+  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.showModal();
 }
 function confirmAssignedDone(t){
   if(!edit||String(t.owner)!==String(me))return;
@@ -1121,7 +1189,8 @@ function renderNotifications(){
   const pop=$('notificationPopover');pop.replaceChildren();
   const top=el('div',null,'popover-head'),heading=el('strong','Сповіщення'),close=el('button','×');close.type='button';close.onclick=()=>pop.hidden=true;top.append(heading,close);pop.append(top);
   const now=Date.now(),list=assignments.filter(t=>t.owner===String(me)&&!isPublishedAssignment(t)&&t.state==='У роботі'&&new Date(t.due).getTime()-now<=3*86400000).sort((a,b)=>new Date(a.due)-new Date(b.due));
-  if(!list.length)pop.append(el('p','Нових сповіщень немає.','profile-note'));
+  if(!list.length&&!taskReminders.length)pop.append(el('p','Нових сповіщень немає.','profile-note'));
+  for(const reminder of taskReminders){const line=el('div',null,'notification-item');line.append(el('strong','🔔 Нагадування від адміністратора'),el('p',reminder.name+' · розділ '+reminder.chapter+' · '+reminder.label),el('p','Дедлайн: '+formatDue(reminder.due)));const ack=el('button','Прочитано');ack.type='button';ack.onclick=()=>act({action:'readReminder',id:reminder.id},'Нагадування прочитано').then(()=>{if(!$('notificationPopover').hidden)renderNotifications()});line.append(ack);pop.append(line)}
   for(const t of list){const line=el('div',null,'notification-item');line.append(el('strong',t.label+' · розділ '+t.chapter),el('p',t.name+' · '+(new Date(t.due)<new Date()?'Прострочено':'Дедлайн: '+formatDue(t.due))));pop.append(line)}
 }
 $('brandHome').onclick=()=>switchView('home');
@@ -1186,7 +1255,7 @@ function render(){
   $('accountMenuName').textContent=memberNick(me||'');if(!edit)closeAccountMenu();
   $('profileView').classList.toggle('active',viewMode==='profile');
   const overdue=assignments.filter(t=>t.owner===String(me)&&!isPublishedAssignment(t)&&t.state==='У роботі'&&new Date(t.due)<new Date());
-  const pending=assignments.filter(t=>t.owner===String(me)&&!isPublishedAssignment(t)&&t.state==='У роботі'&&new Date(t.due).getTime()-Date.now()<=3*86400000);$('bellCount').hidden=!pending.length;
+  const pending=assignments.filter(t=>t.owner===String(me)&&!isPublishedAssignment(t)&&t.state==='У роботі'&&new Date(t.due).getTime()-Date.now()<=3*86400000);$('bellCount').hidden=!(pending.length||taskReminders.length);
   $('profileIntro').hidden=viewMode==='home'||!edit;
   if(edit&&viewMode!=='home')renderProfileIntro(overdue);
   const s=$('s').value,q=$('q').value.toLowerCase();
@@ -1232,14 +1301,14 @@ function apply(r){
   if(r.error)throw new Error(r.error);
   items=parseStats(r.stats);
   tasks=pw&&r.tasks?parseTasks(r.tasks):null;
-  assignments=Array.isArray(r.assignments)?r.assignments:[];myTitles=Array.isArray(r.myTitles)?r.myTitles:[];
+  taskReminders=Array.isArray(r.taskReminders)?r.taskReminders:[];assignments=Array.isArray(r.assignments)?r.assignments:[];myTitles=Array.isArray(r.myTitles)?r.myTitles:[];
   if(!tasks)chaps=new Map();
   render();
 }
 function logout(){
   closeAccountMenu();
   clearTimeout(viewTransitionTimer);clearTimeout(authTransitionTimer);document.body.classList.remove('motion-leaving','motion-entering');
-  pw=null;me=null;edit=false;items=[];tasks=null;assignments=[];myTitles=[];setView('home');chaps=new Map();
+  pw=null;me=null;edit=false;items=[];tasks=null;assignments=[];taskReminders=[];myTitles=[];setView('home');chaps=new Map();
   try{sessionStorage.removeItem('pw');sessionStorage.removeItem('u');sessionStorage.removeItem(VIEW_KEY)}catch(_){}
   try{localStorage.removeItem(VIEW_KEY)}catch(_){}
   render();
