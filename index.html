@@ -524,6 +524,20 @@ body.profile-mode .tools select{flex:1 1 190px}
   #taskHistoryContent .my-title-mini-chips span{white-space:normal;overflow-wrap:anywhere}
 }
 
+/* Вирівнювання рядків «Мої тайтли»: назва зліва, лічильники справа. */
+#taskHistoryContent .my-title-mini{margin:0;padding:0;border-top:1px solid #9995}
+#taskHistoryContent .my-title-mini-summary{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;column-gap:12px;align-items:center;min-height:74px;padding:12px 16px;text-align:left;box-sizing:border-box}
+#taskHistoryContent .my-title-mini-heading{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;text-align:left;min-width:0;width:100%;margin:0}
+#taskHistoryContent .my-title-mini-heading strong,#taskHistoryContent .my-title-mini-heading>span{display:block;width:100%;text-align:left;margin:0}
+#taskHistoryContent .my-title-mini-chips{display:flex;justify-content:flex-end;align-items:center;align-self:center;gap:6px;min-width:0}
+#taskHistoryContent .my-title-mini-summary:after{grid-column:3;justify-self:center;align-self:center;margin:0}
+@media(max-width:640px){
+ #taskHistoryContent .my-title-mini-summary{grid-template-columns:minmax(0,1fr) 18px;min-height:0;padding:12px;row-gap:9px}
+ #taskHistoryContent .my-title-mini-heading{grid-column:1;grid-row:1;flex-basis:auto}
+ #taskHistoryContent .my-title-mini-chips{grid-column:1/-1;grid-row:2;justify-content:flex-start;flex-basis:auto;flex-wrap:wrap}
+ #taskHistoryContent .my-title-mini-summary:after{grid-column:2;grid-row:1}
+}
+
 /* Спливна інформація про взяте завдання */
 .assignment-info-dialog{width:min(440px,calc(100vw - 28px));max-width:440px;box-sizing:border-box;padding:0;overflow:hidden}
 .assignment-info-dialog::backdrop{background:rgba(12,5,11,.65)}
@@ -599,6 +613,12 @@ body.profile-mode .tools select{flex:1 1 190px}
 @keyframes reminder-countdown{to{transform:scaleX(0)}}
 @media(max-width:640px){.reminder-toast{top:64px;right:10px;width:min(350px,calc(100vw - 20px))}}
 @media(prefers-reduced-motion:reduce){.reminder-toast{transition:none}.reminder-toast-progress:before{animation:none}}
+
+/* Вкладки нагадувань адміністратора */
+.notification-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 12px}
+.notification-tab{min-width:0;padding:9px 7px;border:1px solid var(--line,#ffffff40);border-radius:9px;background:transparent;color:inherit;font:inherit;font-size:.81rem;cursor:pointer;text-align:center}
+.notification-tab.active{background:color-mix(in srgb,currentColor 10%,transparent);border-color:color-mix(in srgb,currentColor 32%,transparent);font-weight:700}
+.notification-tab:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 </style>
 </head>
 <body class="guest-mode">
@@ -732,6 +752,7 @@ const pct=(a,b)=>b>0?Math.min(100,Math.round(a/b*100)):0;
 const bool=v=>v===true||/^(true|істина|так|1)$/i.test(String(v).trim());
 
 let items=[],tasks=null,chaps=new Map();
+let adminNotificationTab="received";
 let taskReminders=[],sentTaskReminders=[],assignments=[],myTitles=[],viewMode="home",myTab=new Map();
 // Зберігаємо останній екран для поточного користувача.
 // localStorage — запасний варіант для мобільних браузерів, де sessionStorage
@@ -1258,7 +1279,15 @@ function renderNotifications(){
   const top=el('div',null,'popover-head'),heading=el('strong','Сповіщення'),close=el('button','×');close.type='button';close.setAttribute('aria-label','Закрити сповіщення');close.onclick=()=>{pop.hidden=true;$('bellView').setAttribute('aria-expanded','false')};top.append(heading,close);pop.append(top);
   const now=Date.now(),list=assignments.filter(t=>t.owner===String(me)&&!isPublishedAssignment(t)&&t.state==='У роботі'&&new Date(t.due).getTime()-now<=3*86400000).sort((a,b)=>new Date(a.due)-new Date(b.due));
   const isAdmin=String(me)==='Адмінікс';
-  if(!list.length&&!taskReminders.length&&!(isAdmin&&sentTaskReminders.length))pop.append(el('p','Нових сповіщень немає.','profile-note'));
+  if(isAdmin){
+    const tabs=el('div',null,'notification-tabs');
+    for(const [key,label] of [['received','Отримані'],['sent','Надіслані']]){
+      const button=el('button',label,'notification-tab'+(adminNotificationTab===key?' active':''));
+      button.type='button';button.setAttribute('aria-pressed',String(adminNotificationTab===key));
+      button.onclick=()=>{adminNotificationTab=key;renderNotifications()};tabs.append(button);
+    }
+    pop.append(tabs);
+  }
   function reminderCard(reminder,sent){
     const line=el('article',null,'notification-card notification-reminder notification-compact');
     const head=el('div',null,'notification-compact-head'),mark=el('span',null,'notification-compact-icon');mark.append(notificationIcon(reminder.readAt?'check':'bell'));
@@ -1271,12 +1300,13 @@ function renderNotifications(){
     else{const ack=el('button','Прочитано','notification-ack notification-compact-ack');ack.type='button';ack.onclick=()=>{ack.disabled=true;act({action:'readReminder',id:reminder.id},'Нагадування прочитано').finally(()=>{ack.disabled=false})};foot.append(ack)}
     line.append(foot);return line;
   }
-  for(const reminder of taskReminders)pop.append(reminderCard(reminder,false));
-  if(isAdmin&&sentTaskReminders.length){
-    const section=el('div',null,'notification-sent-section');section.append(el('strong','Надіслані нагадування','notification-sent-heading'));
-    for(const reminder of sentTaskReminders) section.append(reminderCard(reminder,true));
-    pop.append(section);
+  if(isAdmin&&adminNotificationTab==='sent'){
+    if(!sentTaskReminders.length)pop.append(el('p','Надісланих нагадувань поки немає.','profile-note'));
+    for(const reminder of sentTaskReminders)pop.append(reminderCard(reminder,true));
+    return;
   }
+  if(!list.length&&!taskReminders.length)pop.append(el('p','Нових сповіщень немає.','profile-note'));
+  for(const reminder of taskReminders)pop.append(reminderCard(reminder,false));
   for(const t of list){
     const line=el('article',null,'notification-card notification-deadline'),head=el('div',null,'notification-card-heading'),mark=el('span',null,'notification-icon');mark.append(notificationIcon('clock'));head.append(mark,el('strong',t.label+' · розділ '+t.chapter));line.append(head);
     line.append(el('div',t.name,'notification-title'));line.append(el('p',new Date(t.due)<new Date()?'Прострочено':'Дедлайн: '+formatDue(t.due),'notification-date'));pop.append(line);
@@ -1426,7 +1456,7 @@ function apply(r){
   render();
 }
 function logout(){
-  hideReminderToast();reminderKnownIds=null;reminderKnownUser=null;
+  hideReminderToast();reminderKnownIds=null;reminderKnownUser=null;adminNotificationTab="received";
   closeAccountMenu();
   clearTimeout(viewTransitionTimer);clearTimeout(authTransitionTimer);document.body.classList.remove('motion-leaving','motion-entering');
   pw=null;me=null;edit=false;items=[];tasks=null;assignments=[];taskReminders=[];sentTaskReminders=[];myTitles=[];setView('home');chaps=new Map();
