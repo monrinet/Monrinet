@@ -1,0 +1,2037 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Монрінет: статистика і звітувашка</title>
+<meta name="description" content="Статистика перекладів, завдання команди та прогрес тайтлів.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Монрінет: статистика і звітувашка">
+<meta property="og:description" content="Статистика перекладів, завдання команди та прогрес тайтлів.">
+<meta property="og:url" content="https://monrinet.github.io/Monrinet/">
+<meta property="og:image" content="https://monrinet.github.io/Monrinet/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Грибочок Монрінету на світло-оливковому фоні">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Монрінет: статистика і звітувашка">
+<meta name="twitter:description" content="Статистика перекладів, завдання команди та прогрес тайтлів.">
+<meta name="twitter:image" content="https://monrinet.github.io/Monrinet/preview.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&family=Unbounded:wght@600&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#3a1b27;--card:#47202f;--ink:#f6e9ea;--mute:#cfaeb6;--line:#66394a;
+  --plum:#a9b384;--stock:#d4849a;--on-plum:#2b1119;--deep:#2d141e;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  box-sizing:border-box;
+  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);
+}
+*{box-sizing:inherit}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.4 Commissioner,sans-serif;isolation:isolate;transition:background-color .65s var(--ease),color .45s var(--ease)}
+main{max-width:1200px;margin:auto;padding:24px clamp(14px,3vw,32px)}
+h1,h2{font-family:Unbounded,sans-serif;margin:0}
+h1{font-size:clamp(1.5rem,3vw,2.2rem);color:var(--stock)}
+h2{font-size:1rem;overflow-wrap:anywhere}
+p{margin:6px 0;color:var(--mute)}
+a{color:var(--stock);font-weight:600}
+
+input,select,button{
+  font:inherit;color:var(--ink);background:var(--card);
+  border:1px solid var(--line);border-radius:14px;padding:8px 10px;max-width:100%;
+  transition:transform .16s var(--ease),background-color .2s,border-color .2s,color .2s,box-shadow .2s,opacity .2s;
+}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{
+  outline:2px solid var(--plum);outline-offset:2px;
+}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media(hover:hover){
+  button:not(:disabled):hover{border-color:var(--plum);transform:translateY(-1px)}
+}
+button:not(:disabled):active{transform:scale(.94);transition-duration:.07s}
+button:disabled{opacity:.5;cursor:default}
+button:not(:disabled):focus-visible{box-shadow:0 0 0 3px #a9b38455}
+button.busy{pointer-events:none;opacity:.6}
+#add,#save,#ok{background:var(--plum);border-color:var(--plum);color:var(--on-plum);font-weight:600}
+@media(hover:hover){#add:hover,#save:hover,#ok:hover{box-shadow:0 4px 14px #0006}}
+
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.tools input{flex:1 1 180px}
+
+.bar{display:flex;flex:none;height:10px;background:var(--deep);border-radius:5px;overflow:hidden;margin:8px 0}
+.bar i{background:var(--plum)}
+.bar b{background:var(--stock)}
+
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;align-items:stretch}
+article{transition:border-color .25s var(--ease),box-shadow .25s var(--ease);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;min-height:2.8em}
+.pc{font:600 1.1rem Unbounded,sans-serif;color:var(--plum);white-space:nowrap}
+.info{min-height:4.2em}
+.links{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:6px 0 12px}
+article>details{margin-top:auto}
+
+details{margin:12px 0 0;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;transition:color .2s,transform .2s var(--ease)}
+summary:hover{color:var(--stock)}
+summary:active{transform:scale(.985)}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.85rem;text-align:center}
+th,td{padding:4px 2px}
+th{font-weight:600;color:var(--mute)}
+td span,td button{display:block;width:100%;border:1px dashed var(--line);border-radius:8px;background:none;color:var(--mute);padding:2px 0}
+td span.ok,td button.ok{background:var(--plum);border:1px solid var(--plum);color:var(--on-plum);font-weight:600}
+@media(hover:hover){td button:not(.ok):hover{background:#ffffff12;color:var(--ink)}}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.nums.stat{grid-template-columns:1fr 1fr}
+.nums label{margin:0;font-size:.8rem;color:var(--mute)}
+.nums input{padding:6px 8px}
+.nums select{width:100%;padding:6px 8px}
+.sched{margin-top:4px}
+.sched details{margin:8px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px}
+.sched summary{font-size:.88rem}
+.sched .nums{align-items:end;margin:10px 0 0}
+.sched .nums label{display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+.sched .nums>*{min-width:0}
+.sched input,.sched select,.sched button{box-sizing:border-box}
+.sched .nums input,.sched .nums select{width:100%;min-width:0}
+.sched .addch input{flex:0 0 72px;min-width:0}
+.sched .addch button{min-width:0}
+.sched-h{margin:14px 0 0;font-size:.82rem;font-weight:600;color:var(--ink)}
+.sched-note{font-size:.8rem;margin:8px 0 0}
+.sched .addch{margin-top:8px}
+.sched .addch .edit-title{margin:0}
+.addch{display:flex;gap:8px;align-items:center;margin-top:10px}
+.addch input{width:72px;padding:6px 8px}
+.addch button{flex:1;padding:6px 10px}
+
+.sound-option{display:flex;align-items:center;gap:10px;font-weight:600}.sound-option input{width:18px;height:18px;margin:0;accent-color:var(--plum)}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;width:min(420px,94vw);max-height:90vh;overflow:auto}
+dialog::backdrop{background:#180a10cc}
+/* Balanced login actions on desktop and mobile */
+#dp #fp{width:100%;min-width:0}
+#dp #fp .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;margin-top:16px}
+#dp #fp .row button{width:100%;min-width:0;min-height:44px;text-align:center}
+#dp #perr:empty{min-height:0;margin:0}
+
+label{display:block;margin:8px 0}
+label input,label select{display:block;width:100%}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+#err,#perr,#lerr{color:var(--stock);min-height:1.2em;margin:4px 0}
+#dl{width:min(1100px,96vw);height:min(820px,92dvh);max-height:92dvh;overflow:hidden;padding:0;flex-direction:column}
+#dl[open]{display:flex}
+#dl>h2{padding:20px 22px 10px;flex-shrink:0}
+#dl #lerr{margin:0 22px;flex-shrink:0}
+#bulk-undo{display:flex;justify-content:flex-start;align-items:end;gap:10px;flex-wrap:wrap;margin:0;padding:12px 22px 16px;flex-shrink:0}
+#bulk-undo[hidden]{display:none}
+#bulk-undo label{margin:0;min-width:200px}
+#bulk-undo select{height:42px;width:100%}
+#bulk-undo button{min-height:42px}
+#lg{flex:1;min-height:0;overflow:auto;padding:0 22px;scrollbar-gutter:stable}
+#lg table{width:100%;min-width:710px;table-layout:fixed;border-collapse:collapse;margin:0;font-size:.82rem}
+#lg th,#lg td{padding:10px 8px;text-align:left;vertical-align:middle;overflow-wrap:anywhere;line-height:1.45}
+#lg th{position:sticky;top:0;background:var(--card);z-index:1;border-bottom:1px solid var(--line)}
+#lg td{border-bottom:1px solid var(--line)}
+#lg th:nth-child(1){width:145px}
+#lg th:nth-child(2){width:75px}
+#lg th:nth-child(3){width:38%}
+#lg th:nth-child(4){width:19%}
+#lg th:nth-child(5){width:155px}
+#lg .undo-action{width:100%;min-height:40px;padding:7px 8px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;font-size:.8rem}
+#lg .undo-action.is-done{opacity:.55;cursor:default;border-style:dashed}
+#dl>.log-footer{margin:0;padding:12px 22px 16px;flex-shrink:0;border-top:1px solid var(--line);background:var(--card)}
+@media(max-width:600px){#dl>h2{padding:20px 14px 12px;font-size:1.5rem}#bulk-undo{padding:10px 14px;align-items:stretch}#bulk-undo label{width:100%}#bulk-undo button{flex:1 1 190px}#lg{padding:0 12px}#dl>.log-footer{padding:10px 14px}}
+
+#toast{
+  position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  transform:translate(-50%,20px) scale(.96);max-width:min(92vw,520px);
+  padding:10px 16px;border-radius:14px;background:var(--plum);color:var(--on-plum);font-weight:600;
+  opacity:0;pointer-events:none;transition:opacity .25s var(--ease),transform .25s var(--ease);z-index:50;
+}
+#toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+#toast.bad{background:var(--stock)}
+
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes dlgIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes dlgOut{to{opacity:0;transform:translateY(10px) scale(.97)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+td .pop{animation:pop .3s var(--ease)}
+details.fresh[open]>:not(summary){animation:fadeUp .28s var(--ease) both}
+.addch.new,tr.new{animation:fadeUp .3s var(--ease) both}
+#list.anim article{animation:fadeUp .35s var(--ease) both;animation-delay:calc(var(--i,0)*35ms)}
+#list.anim .bar i,#list.anim .bar b{transform-origin:left;animation:grow .6s var(--ease) both}
+.edit-title{display:block;align-self:stretch;width:100%;margin:0 0 12px;padding:10px 14px;font-size:.9rem;font-weight:600;text-align:center;transition:transform .16s var(--ease),background-color .2s,border-color .2s,box-shadow .2s}
+dialog[open]{animation:dlgIn .24s var(--ease)}
+dialog[open]::backdrop{animation:fade .24s ease}
+dialog.closing{animation:dlgOut .16s ease forwards}
+dialog.closing::backdrop{opacity:0;transition:opacity .16s}
+
+@media(max-width:600px){
+  main{padding:16px 12px}
+  h1{font-size:1.35rem}
+  input,select,button{font-size:16px}
+  .tools input,.tools select{flex:1 1 100%}
+  .tools button{flex:1 1 calc(50% - 8px);min-height:44px}
+  article{padding:14px}
+  .info{min-height:5.6em}
+  .nums{gap:6px}
+  .nums label{font-size:.75rem}
+  table{font-size:.8rem}
+  td button,td span{min-height:36px;display:flex;align-items:center;justify-content:center}
+  summary{padding:6px 0}
+  dialog{width:96vw;padding:14px}
+  .row button{flex:1;min-height:44px}
+}
+
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#e6e8d2;--card:#f3f2df;--ink:#42192b;--mute:#686a4b;--line:#cbd1a9;
+  --plum:#75843e;--stock:#842144;--on-plum:#fffaf0;--deep:#d7dac0;
+}
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;transition:opacity .8s var(--ease);background-repeat:no-repeat;background-size:cover}
+body::before{opacity:1;background-image:radial-gradient(ellipse 75% 55% at -8% 7%,#65402e70 0%,transparent 72%),radial-gradient(ellipse 56% 48% at 105% 30%,#8d3c5870 0%,transparent 72%),radial-gradient(ellipse 70% 32% at 90% 105%,#7a624b80 0%,transparent 76%),radial-gradient(ellipse 70% 45% at -15% 96%,#82435488 0%,transparent 75%),linear-gradient(145deg,#46212f,#381924 65%,#4a2630)}
+body::after{opacity:0;background-image:radial-gradient(ellipse 78% 53% at -9% 4%,#b5c99585 0%,transparent 75%),radial-gradient(ellipse 58% 47% at 108% 28%,#e5bcb08c 0%,transparent 74%),radial-gradient(ellipse 72% 38% at 90% 105%,#b3c99888 0%,transparent 78%),radial-gradient(ellipse 70% 43% at -15% 94%,#e7c6b48c 0%,transparent 76%),linear-gradient(145deg,#e6e8d2,#f0ead8 62%,#dce4c5)}
+:root[data-theme="light"] body::before{opacity:0}
+:root[data-theme="light"] body::after{opacity:1}
+:root[data-theme="light"] article{box-shadow:0 10px 28px #5b614018}
+:root[data-theme="light"] td button:not(.ok):hover{background:#77864716}
+:root[data-theme="light"] dialog::backdrop{background:#34342177}
+:root[data-theme="light"] #toast.bad{color:#351521}
+:root[data-theme="light"] #add,:root[data-theme="light"] #save,:root[data-theme="light"] #ok{background:#842144;border-color:#842144;color:#fff9ed}
+.theme-toggle{display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:50%;flex-shrink:0;line-height:0;overflow:hidden}
+.theme-toggle svg{display:block;width:21px;height:21px;flex:none;transform-origin:center;transition:transform .4s var(--ease),opacity .3s ease}
+.theme-toggle:hover{box-shadow:0 3px 12px #0002}
+.theme-toggle:active svg{transform:rotate(25deg) scale(.87)}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+body,article,dialog,input,select,button,details,.bar,td span,td button{
+  transition-property:background-color,border-color,color,box-shadow,transform,opacity;
+  transition-duration:.26s;
+  transition-timing-function:var(--ease);
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+#dl{width:min(1120px,96vw);height:min(760px,88dvh);max-height:88dvh;padding:0;overflow:hidden;flex-direction:column}
+#dl[open]{display:flex}
+#dl>h2{padding:22px 24px 12px;margin:0;flex:none;text-align:center;font-size:clamp(1.55rem,2.4vw,2rem);font-weight:800;line-height:1.2;letter-spacing:-.025em}
+#dl #lerr{min-height:0;margin:0 24px;font-size:.85rem}
+#dl #lerr:empty{display:none}
+#bulk-undo{display:grid;grid-template-columns:minmax(210px,250px) minmax(210px,1fr) minmax(210px,1fr);align-items:end;gap:12px;padding:12px 24px 18px;margin:0;flex:none}
+#bulk-undo[hidden]{display:none}
+#bulk-undo label{margin:0;min-width:0;font-size:.86rem;font-weight:600;line-height:1.35}
+#bulk-undo select{height:44px;width:100%;margin-top:7px}
+#bulk-undo button{height:44px;width:100%;white-space:normal;padding:7px 10px}
+#lg{flex:1;min-height:0;overflow-y:auto;overflow-x:auto;padding:0 24px;scrollbar-gutter:stable}
+#lg table{width:100%;min-width:730px;table-layout:fixed;border-collapse:collapse;margin:0;font-size:.83rem}
+#lg th,#lg td{padding:12px 10px;text-align:left;vertical-align:middle;line-height:1.45;overflow-wrap:break-word}
+#lg th{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);font-weight:600}
+#lg td{border-bottom:1px solid var(--line)}
+#lg th:nth-child(1){width:19%}
+#lg th:nth-child(2){width:10%}
+#lg th:nth-child(3){width:37%}
+#lg th:nth-child(4){width:17%}
+#lg th:nth-child(5){width:17%}
+#lg .undo-action{display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;padding:7px 8px;line-height:1.25;text-align:center;font-size:.8rem;border-radius:10px}
+#lg .undo-action.is-done{opacity:.6;cursor:default;border-style:dashed}
+#dl>.log-footer{margin:0;padding:12px 24px;background:var(--card);border-top:1px solid var(--line);flex:none}
+@media(max-width:760px){#dl{width:96vw;height:min(800px,92dvh);max-height:92dvh}#dl>h2{padding:20px 14px 12px;font-size:1.5rem}#bulk-undo{grid-template-columns:1fr 1fr;padding:10px 14px 14px;gap:8px}#bulk-undo label{grid-column:1/-1}#bulk-undo button{min-height:44px;height:auto}#lg{padding:0 12px}#lg table{min-width:720px}#dl>.log-footer{padding:10px 14px}}
+
+@media(max-width:760px){
+  html,body{width:100%;max-width:100%;overflow-x:clip}
+  main{width:100%;padding:16px 12px 30px}
+  .page-head{gap:10px;align-items:center}
+  .page-head h1{min-width:0;font-size:clamp(1.15rem,5vw,1.55rem);line-height:1.3}
+  .theme-toggle{width:44px;height:44px;min-width:44px}
+  .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .tools input,.tools select{grid-column:1/-1;width:100%;min-width:0;min-height:44px}
+  .tools button{width:100%;min-width:0;min-height:44px;white-space:normal;overflow-wrap:anywhere;padding:9px 7px}
+  #list{grid-template-columns:minmax(0,1fr);gap:12px}
+  article{min-width:0;padding:15px;border-radius:18px}
+  .top{min-width:0;gap:8px}
+  .top h2{min-width:0;overflow-wrap:anywhere}
+  .pc{flex-shrink:0;font-size:1rem}
+  .info{min-height:0}
+  .nums,.nums.stat{min-width:0;gap:7px}
+  .nums>*{min-width:0}
+  .nums input,.nums select{width:100%;min-width:0}
+  .addch{min-width:0;gap:8px}
+  .addch input{flex:0 0 70px;min-width:0}
+  .addch button{min-width:0;overflow-wrap:anywhere;min-height:44px}
+  article details{min-width:0}
+  article table{width:100%;table-layout:fixed;font-size:.78rem}
+  article th,article td{min-width:0;padding:5px 2px;overflow-wrap:anywhere}
+  article td button,article td span{min-height:40px}
+  dialog:not(#dl){width:calc(100vw - 24px);max-width:460px;max-height:calc(100dvh - 24px);padding:18px 15px;overscroll-behavior:contain}
+  dialog:not(#dl) .nums{grid-template-columns:repeat(3,minmax(0,1fr))}
+  dialog:not(#dl) .nums input{min-width:0}
+  dialog:not(#dl) .row{display:flex;flex-wrap:wrap;gap:8px}
+  dialog:not(#dl) .row button{flex:1 1 0;min-width:0}
+  #dl{width:calc(100vw - 16px);max-width:none;height:min(840px,calc(100dvh - 16px));max-height:calc(100dvh - 16px);border-radius:18px}
+  #dl>h2{font-size:clamp(1.4rem,6vw,1.75rem);padding:20px 12px 12px;text-align:center}
+  #dl #lerr{margin:0 14px}
+  #bulk-undo{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px 12px 14px}
+  #bulk-undo label{grid-column:1/-1;min-width:0}
+  #bulk-undo select{width:100%;min-width:0;min-height:44px}
+  #bulk-undo button{width:100%;min-width:0;min-height:48px;height:auto;padding:8px 6px;font-size:.83rem;line-height:1.3;white-space:normal}
+  #lg{overflow-y:auto;overflow-x:hidden;padding:0 12px;scrollbar-gutter:auto;overscroll-behavior:contain}
+  #lg table{display:block;width:100%;min-width:0;font-size:.84rem}
+  #lg tbody{display:block}
+  #lg tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px 12px;margin:0 0 10px;padding:12px;border:1px solid var(--line);border-radius:13px}
+  #lg tr:first-child{display:none}
+  #lg td{display:block;width:auto!important;min-width:0;padding:0;border:0;overflow-wrap:anywhere}
+  #lg td:nth-child(1){grid-column:1;grid-row:1;color:var(--mute);font-size:.77rem}
+  #lg td:nth-child(2){grid-column:2;grid-row:1;text-align:right;color:var(--mute);font-size:.77rem}
+  #lg td:nth-child(3){grid-column:1/-1;grid-row:2;font-weight:600}
+  #lg td:nth-child(4){grid-column:1/-1;grid-row:3;color:var(--mute)}
+  #lg td:nth-child(4):empty{display:none}
+  #lg td:nth-child(5){grid-column:1/-1;grid-row:4}
+  #lg .undo-action{min-height:44px;max-width:none;width:100%}
+  #dl>.log-footer{padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+  #dl>.log-footer button{min-height:44px}
+  #toast{width:max-content;max-width:calc(100vw - 24px);text-align:center;overflow-wrap:anywhere}
+}
+@media(max-width:760px){
+  article.guest-card{align-items:stretch;text-align:center;gap:0;min-height:0}
+  article.guest-card .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:center;gap:10px;min-height:0}
+  article.guest-card .top h2{margin:0;text-align:center;line-height:1.35}
+  article.guest-card .pc{align-self:center;text-align:right}
+  article.guest-card .bar{width:100%;margin:16px 0 12px}
+  article.guest-card .info{margin:0;text-align:center;min-height:0;line-height:1.55}
+  article.guest-card .links{justify-content:center;margin:8px 0 0;gap:10px}
+  article.guest-card .links:empty{display:none}
+}
+@media(max-width:760px){
+  .tools #edit{grid-column:1/-1;width:100%;justify-self:stretch;display:block;text-align:center}
+  .tools #edit[hidden]{display:none}
+}
+@media(max-width:370px){
+  .tools{grid-template-columns:minmax(0,1fr)}
+  .tools input,.tools select{grid-column:1}
+  #bulk-undo{grid-template-columns:minmax(0,1fr)}
+  #bulk-undo label{grid-column:1}
+  .nums label{font-size:.7rem}
+  .top h2{font-size:.91rem}
+}
+
+.mytask-dialog{max-width:min(95vw,500px);width:100%;border-radius:16px;padding:22px}.mytask-dialog form{display:grid;gap:12px}.mytask-dialog label{display:grid;gap:6px}.mytask-dialog input,.mytask-dialog select{width:100%;padding:10px}.profile-nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.profile-nav button,.my-tabs button{border:1px solid var(--border,#7775);border-radius:12px;padding:9px 13px;background:transparent;color:inherit;cursor:pointer}.profile-nav button.active,.my-tabs button.active{background:#77865d;color:white}.my-tabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}.mytask-card{border:1px solid #9995;border-radius:12px;padding:12px;margin:9px 0}.mytask-card.overdue{border-color:#c66}.mytask-card button{margin:4px}.mytask-meta{font-size:.85em;opacity:.8}.my-add{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}.my-add label{display:grid;gap:5px}.my-add input,.my-add select{min-width:0;width:100%;padding:8px;border-radius:8px}.clock-marker{color:#d7a45b;font-weight:bold}.profile-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}.profile-summary>div{padding:14px;border:1px solid #9995;border-radius:12px}.profile-summary strong{display:block;font-size:1.6em}.mytask-actions{display:flex;gap:6px;flex-wrap:wrap}.mytask-actions button{padding:7px}.profile-note{font-size:.85em;opacity:.8}
+
+/* Кабінет і сповіщення: компактна адаптивна верстка */
+.head-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}.header-round{position:relative;display:grid;place-items:center}.header-round[hidden]{display:none}.header-round svg{width:20px;height:20px}.page-head h1{cursor:pointer}.page-head h1:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:4px}.bell-dot{position:absolute;right:5px;top:5px;width:8px;height:8px;background:#d66b80;border-radius:50%;border:1px solid var(--bg,#321a24)}.notification-popover{position:fixed;z-index:110;right:max(12px,calc((100vw - 1200px)/2));top:75px;width:min(350px,calc(100vw - 24px));max-height:min(65vh,490px);overflow-y:auto;padding:16px;border:1px solid #9995;border-radius:16px;background:var(--card,#3c202a);color:inherit;box-shadow:0 18px 55px #0006}.notification-popover[hidden]{display:none}.popover-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.popover-head button{font-size:23px;background:transparent;border:0;color:inherit;cursor:pointer}.notification-item{padding:10px 0;border-top:1px solid #9994}.notification-item p{font-size:.85em;margin:4px 0 0}.profile-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}.profile-summary>div{min-width:0;padding:14px 16px;border:1px solid #9995;border-radius:13px;text-align:left}.profile-summary strong{display:block;font-size:clamp(1.15rem,2.4vw,1.8rem);line-height:1.3}.profile-summary span{font-size:clamp(.65rem,1.2vw,.95rem);overflow-wrap:anywhere}.my-title-footer{border-top:1px solid #9994;margin-top:18px;padding-top:14px}.my-title-footer button{width:100%;padding:12px;border:1px solid #9996;border-radius:12px;background:transparent;color:inherit;cursor:pointer}.my-title-footer button.added{border-color:#849768}.available-line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 0;border-bottom:1px solid #9993}.available-label{display:flex;align-items:center;gap:9px;min-width:0}.task-indicator{font-size:1.2em;opacity:.8}.task-state{font-size:.85em;opacity:.8;text-align:right}.available-line button,.mytask-actions button{border:1px solid #9996;border-radius:10px;padding:8px 14px;background:transparent;color:inherit;cursor:pointer}.chapter-chooser{margin:12px 0}.chapter-chooser label{display:flex;align-items:center;justify-content:space-between;gap:12px}.chapter-chooser select{max-width:180px;padding:9px;border-radius:9px}.my-tasks-panel h3{margin:16px 0 8px}.mytask-dialog{max-width:min(94vw,430px);width:100%;border-radius:18px;padding:22px;box-shadow:0 20px 70px #0008}.mytask-dialog::backdrop{background:#0009}.mytask-dialog form{display:grid;gap:14px}.mytask-dialog label{display:grid;gap:7px}.mytask-dialog input{width:100%;min-width:0;padding:11px;border-radius:9px}.dialog-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.dialog-actions button{padding:10px 15px;border-radius:9px}.mytask-card{margin:10px 0;padding:14px;border:1px solid #9995;border-radius:12px}.mytask-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.mytask-meta{font-size:.85em;opacity:.8}@media(max-width:640px){.head-actions{gap:5px}.head-actions .theme-toggle{width:35px;height:35px;min-width:35px;min-height:35px}.head-actions svg{width:18px;height:18px}.page-head h1{font-size:clamp(.95rem,4vw,1.35rem)}.profile-summary{gap:5px}.profile-summary>div{padding:10px 5px;text-align:center;border-radius:9px}.profile-summary strong{font-size:clamp(1rem,4vw,1.45rem)}.profile-summary span{font-size:clamp(.57rem,2vw,.78rem);line-height:1.2;display:block}.notification-popover{top:68px;right:10px}}@media(max-width:360px){.profile-summary{gap:3px}.profile-summary>div{padding:8px 3px}.profile-summary span{font-size:.55rem}}
+
+/* Особистий кабінет: компактний акордеон і єдиний індикатор зайнятого завдання */
+.available-disclosure{margin:14px 0;border:1px solid #9995;border-radius:13px;padding:0 14px 12px}
+.available-disclosure>summary{cursor:pointer;font-size:1.08rem;font-weight:700;padding:14px 4px;list-style-position:inside}
+.available-disclosure:not([open]){padding-bottom:0}
+.clock-inprogress{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-width:0;min-height:0;margin:0;padding:2px 0;border:1px solid #d5a33b!important;border-radius:8px;background:#f8df89!important;color:#684600!important;font-size:1rem;font-weight:700;line-height:normal;cursor:default}
+
+button.clock-inprogress{cursor:pointer}
+button.clock-inprogress:hover{background:#ffcb54!important;transform:translateY(-1px)}
+
+/* Монрінет: єдина геометрія станів і збалансована адаптивна сітка */
+#list{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:stretch;gap:16px}
+#list>article{min-width:0;height:100%;align-self:stretch;box-sizing:border-box}
+#list>article .info{min-height:0}
+#list>article>details{margin-top:auto}
+#list>article table{table-layout:fixed;width:100%;border-spacing:0}
+#list>article th,#list>article td{min-width:0;vertical-align:middle}
+#list>article td span,#list>article td button{
+  display:flex!important;align-items:center;justify-content:center;
+  width:100%!important;height:32px!important;min-height:32px!important;
+  max-height:32px!important;margin:0!important;padding:0 2px!important;
+  box-sizing:border-box!important;border-radius:8px!important;
+  font-size:1rem!important;line-height:1!important;font-weight:600;
+}
+#list>article td .clock-inprogress{
+  border:1px solid #d5a33b!important;background:#f8df89!important;
+  color:#684600!important;font-weight:700!important;
+}
+#list>article td button.clock-inprogress:hover{background:#ffcb54!important}
+#list>article .nums>*{min-width:0}
+#list>article .nums input,#list>article .nums select{width:100%;min-width:0}
+#list>article .my-tasks-panel,#list>article .mytask-card{min-width:0}
+#list>article .mytask-actions button{margin:0;flex:0 1 auto}
+#list>article .mytask-actions{gap:8px}
+#list>article .available-line{min-width:0}
+#list>article .available-label{overflow-wrap:anywhere}
+#list>article .task-state{min-width:0;overflow-wrap:anywhere}
+@media(max-width:850px){
+  #list{grid-template-columns:minmax(0,1fr);gap:12px}
+  #list>article{padding:clamp(12px,3vw,18px)}
+  #list>article td span,#list>article td button{height:36px!important;min-height:36px!important;max-height:36px!important}
+}
+@media(min-width:851px) and (max-width:1150px){#list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){
+  main{padding-inline:10px}
+  #list>article{border-radius:16px}
+  #list>article table{font-size:.77rem}
+  #list>article th,#list>article td{padding:4px 2px}
+  #list>article .nums{gap:5px}
+  #list>article .nums input,#list>article .nums select{font-size:14px;padding:7px 5px}
+  #list>article .available-line{gap:6px}
+  #list>article .available-line button{padding:8px 10px}
+  #list>article .mytask-actions button{flex:1 1 auto;min-height:40px}
+  .profile-summary{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  .profile-summary>div{min-width:0;padding:9px 3px}
+}
+
+/* Сповіщення та профіль: взаємовиключні меню, однакова плавна поява */
+.notification-popover:not([hidden]){animation:notificationDrop .22s cubic-bezier(.2,.8,.2,1) both;transform-origin:top right}
+@keyframes notificationDrop{from{opacity:0;transform:translateY(-9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.notification-popover:not([hidden]){animation:none!important}}
+/* Закритий гостьовий екран: адаптивний, без завантаження статистики */
+body.guest-mode main{min-height:100svh;display:flex;flex-direction:column;max-width:100%;padding:clamp(16px,3vw,34px)}
+body.guest-mode .page-head{width:min(100%,1200px);margin:0 auto}
+body.guest-mode #brandHome{font-size:clamp(1.15rem,2.4vw,1.65rem)}
+body.guest-mode #sum,body.guest-mode #all,body.guest-mode #all+ p,body.guest-mode #msg,body.guest-mode .tools,body.guest-mode #profileIntro,body.guest-mode #list,body.guest-mode #notificationPopover{display:none!important}
+#guestScreen{display:none}
+body.guest-mode #guestScreen{display:flex;flex:1;align-items:center;justify-content:center;width:100%;padding:clamp(28px,6vh,70px) 0}
+.guest-wrap{width:min(100%,460px);text-align:center}
+.guest-eyebrow{font-size:.77rem;letter-spacing:.13em;text-transform:uppercase;font-weight:600;color:var(--plum);margin-bottom:13px}
+.guest-wrap h2{font-size:clamp(1.4rem,4.7vw,2.1rem);line-height:1.28;margin:0 0 12px;color:var(--ink)}
+.guest-subtitle{font-size:clamp(.9rem,2.5vw,1rem);line-height:1.6;margin:0 0 25px}
+.guest-login-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,5vw,34px);box-shadow:0 20px 70px #14070e35;text-align:center}
+.guest-lock{display:grid;place-items:center;width:60px;height:60px;border-radius:20px;margin:0 auto 17px;background:color-mix(in srgb,var(--plum) 18%,transparent);color:var(--plum)}
+.guest-lock svg{width:29px;height:29px}
+.guest-login-card h3{font:600 clamp(1.05rem,3vw,1.25rem) Unbounded,sans-serif;margin:0 0 10px}
+.guest-login-card>p{font-size:.91rem;line-height:1.6;margin:0 0 23px}
+#guestForm{text-align:left;display:grid;gap:10px}
+#guestForm label{font-size:.88rem;font-weight:600}
+#guestPassword{width:100%;min-height:48px;padding:12px 14px}
+#guestSubmit{width:100%;min-height:48px;background:var(--plum);border-color:var(--plum);color:var(--on-plum);font-weight:600;margin-top:5px}
+#guestError{min-height:0;margin:0;color:#f2a6a6;font-size:.88rem;text-align:center;overflow-wrap:anywhere}
+#guestError:empty{display:none}
+.guest-note{font-size:.8rem;margin:20px 0 0;opacity:.85}
+.guest-footer{font-size:.8rem;margin:18px 0 0;opacity:.65}
+@media(max-width:480px){body.guest-mode main{padding:16px 14px 22px}body.guest-mode #guestScreen{padding:30px 0}.guest-login-card{border-radius:19px;padding:23px 18px}.guest-subtitle{margin-bottom:20px}}
+@media(max-height:650px){body.guest-mode #guestScreen{padding:20px 0}.guest-wrap h2{margin-bottom:6px}.guest-subtitle{margin-bottom:15px}.guest-login-card{padding:18px}}
+
+/* Плавні переходи між екранами та станами інтерфейсу */
+@keyframes screenEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes screenLeave{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-9px)}}
+@keyframes guestCardEnter{from{opacity:0;transform:translateY(18px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes subtleReveal{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+body.guest-mode:not(.motion-leaving) .guest-wrap{animation:guestCardEnter .46s var(--ease) both}
+body.motion-leaving .guest-wrap{animation:screenLeave .22s ease-in both;pointer-events:none}
+body.motion-leaving:not(.guest-mode) main>:not(.page-head):not(#guestScreen){animation:screenLeave .22s ease-in both;pointer-events:none}
+body.motion-entering:not(.guest-mode) main>:not(.page-head):not(#guestScreen){animation:screenEnter .36s var(--ease) both}
+body.motion-entering:not(.guest-mode) #list article{animation:subtleReveal .38s var(--ease) both;animation-delay:calc(var(--i,0)*24ms)}
+#profileIntro.motion-view-enter,#list.motion-view-enter{animation:screenEnter .32s var(--ease) both}
+#profileIntro.motion-view-leave,#list.motion-view-leave{animation:screenLeave .16s ease-in both;pointer-events:none}
+#profileView.active{background:color-mix(in srgb,var(--plum) 17%,var(--card));border-color:var(--plum)}
+#profileView svg,#bellView svg{transition:transform .28s var(--ease)}
+#profileView.active svg{transform:scale(1.09)}
+#guestSubmit:not(:disabled):hover{box-shadow:0 6px 22px color-mix(in srgb,var(--plum) 38%,transparent)}
+#guestPassword:focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--plum) 16%,transparent)}
+#guestError:not(:empty){animation:subtleReveal .2s ease-out both}
+@media(prefers-reduced-motion:reduce){body.guest-mode .guest-wrap,body.motion-leaving .guest-wrap,body.motion-leaving:not(.guest-mode) main>:not(.page-head):not(#guestScreen),body.motion-entering:not(.guest-mode) main>:not(.page-head):not(#guestScreen),body.motion-entering:not(.guest-mode) #list article,#profileIntro.motion-view-enter,#list.motion-view-enter,#profileIntro.motion-view-leave,#list.motion-view-leave{animation:none!important}}
+
+/* Меню акаунту і компактна статистика кабінету */
+.page-head{position:relative}.account-menu{position:absolute;z-index:150;right:0;top:calc(100% + 10px);width:min(270px,calc(100vw - 28px));padding:10px;background:var(--card,#382832);border:1px solid #9995;border-radius:14px;box-shadow:0 16px 40px #0005;transform-origin:top right;animation:accountDrop .19s ease-out both}.account-menu[hidden]{display:none!important}.account-menu-name{padding:10px 12px;border-bottom:1px solid #9994;margin-bottom:5px;font-weight:700;overflow-wrap:anywhere}.account-menu button{display:block;width:100%;padding:12px;text-align:left;background:transparent;color:inherit;border:0;border-radius:9px;cursor:pointer;font:inherit}.account-menu button:hover,.account-menu button:focus-visible{background:#9982a326}.account-menu #accountLogout{color:#e78b9d}.profile-stats-disclosure{margin:12px 0}.profile-stats-disclosure>summary{cursor:pointer;list-style:none;padding:12px 15px;border:1px solid #9995;border-radius:12px;background:var(--card,#382832);font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:12px}.profile-stats-disclosure>summary::-webkit-details-marker{display:none}.profile-stats-disclosure>summary:after{content:'⌄';transition:transform .2s}.profile-stats-disclosure[open]>summary:after{transform:rotate(180deg)}.profile-stats-disclosure .profile-summary{margin:12px 0 0}.profile-stats-disclosure[open] .profile-summary{animation:accountDrop .22s ease-out both}@keyframes accountDrop{from{opacity:0;transform:translateY(-7px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}@media(max-width:640px){.account-menu{right:0;top:calc(100% + 7px)}.profile-stats-disclosure .profile-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.profile-stats-disclosure .profile-summary>div{padding:12px;text-align:left}.profile-stats-disclosure .profile-summary span{font-size:.8rem}}@media(prefers-reduced-motion:reduce){.account-menu,.profile-stats-disclosure[open] .profile-summary{animation:none}}
+
+/* Особистий кабінет: без загального прогресу; показники постійно відкриті. */
+body.profile-mode #sum,body.profile-mode #all,body.profile-mode #all + p,
+body.alerts-mode #sum,body.alerts-mode #all,body.alerts-mode #all + p{display:none!important}
+.profile-stats-static{margin:12px 0 16px}
+.profile-stats-static h3{font-size:1rem;margin:0 0 10px;font-weight:650}
+.profile-stats-static .profile-summary{margin:0}
+body.profile-mode .tools{margin:14px 0 20px;align-items:stretch}
+body.profile-mode .tools #fold,body.profile-mode .tools #edit,
+body.profile-mode .tools #logb,body.profile-mode .tools #add{display:none!important}
+body.profile-mode .tools input{flex:2 1 260px}
+body.profile-mode .tools select{flex:1 1 190px}
+@media(max-width:640px){body.profile-mode .tools{display:grid;grid-template-columns:1fr;gap:9px}body.profile-mode .tools input,body.profile-mode .tools select{width:100%;min-width:0;grid-column:1}}
+
+/* Вирівнювання хедера, заголовка кабінету та мобільної панелі. */
+#profileIntro>h2{font-family:Unbounded,sans-serif;font-size:clamp(1.3rem,2.8vw,1.9rem);line-height:1.35;text-align:center;margin:14px 0 20px;font-weight:700}
+.profile-stats-static{margin-top:0}
+.tools select{min-width:0;max-width:100%;padding-right:36px;background-position:right 12px center}
+@media(max-width:760px){
+ .page-head h1{font-size:clamp(1.3rem,5.6vw,1.65rem);line-height:1.2;overflow-wrap:normal}
+ .head-actions{gap:6px}
+ .head-actions .theme-toggle{width:clamp(35px,10vw,40px);height:clamp(35px,10vw,40px);min-width:clamp(35px,10vw,40px);min-height:clamp(35px,10vw,40px);padding:7px}
+ .tools select{appearance:none;-webkit-appearance:none;padding-right:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23cfaeb6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:18px}
+ body:not(.profile-mode):not(.guest-mode) .tools #add{grid-column:1/-1;width:100%;flex-basis:100%}
+}
+@media(max-width:380px){.page-head{gap:6px}.head-actions{gap:4px}.page-head h1{font-size:1.22rem}.head-actions .theme-toggle{width:34px;height:34px;min-width:34px;min-height:34px;padding:6px}}
+
+/* Особистий журнал завдань: інтерактивні лічильники, без змін історії в таблиці */
+.profile-summary>button.profile-stat-clickable,.profile-summary>div.profile-stat-static{min-width:0;padding:14px 16px;border:1px solid #9995;border-radius:13px;text-align:left;background:transparent;color:inherit;font:inherit;box-sizing:border-box}
+.profile-summary>button.profile-stat-clickable{cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.profile-summary>button.profile-stat-clickable:hover,.profile-summary>button.profile-stat-clickable:focus-visible{background:#a98caa18;border-color:#b89ab5;transform:translateY(-2px)}
+.profile-summary>button strong,.profile-summary>div strong{display:block;font-size:clamp(1.15rem,2.4vw,1.8rem);line-height:1.3}
+.profile-summary>button span,.profile-summary>div span{font-size:clamp(.65rem,1.2vw,.95rem);overflow-wrap:anywhere}
+.task-history-dialog{width:min(920px,95vw);max-height:85dvh;padding:clamp(14px,3vw,26px)}
+.task-history-dialog::backdrop{background:#0009}
+.task-history-content{max-height:55dvh;overflow:auto;overscroll-behavior:contain}
+.task-history-table{width:100%;border-collapse:collapse;min-width:560px}
+.task-history-table th,.task-history-table td{padding:12px 10px;text-align:left;border-bottom:1px solid #9994;vertical-align:top;overflow-wrap:anywhere}
+.task-history-table th{position:sticky;top:0;background:var(--card);z-index:1}
+@media(max-width:640px){.profile-summary>button.profile-stat-clickable,.profile-summary>div.profile-stat-static{padding:9px 5px;text-align:center}.task-history-dialog{width:96vw;padding:12px}.task-history-content{max-height:62dvh}}
+@media(prefers-reduced-motion:reduce){.profile-summary>button.profile-stat-clickable{transition:none}}
+
+/* Компактний список «Мої тайтли» у вікні особистого кабінету */
+.my-titles-list{display:grid;gap:10px;padding:2px}
+.my-title-mini{border:1px solid #9995;border-radius:13px;overflow:hidden;background:#a98caa0b}
+.my-title-mini[open]{background:#a98caa13;border-color:#b89ab577}
+.my-title-mini-summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.my-title-mini-summary::-webkit-details-marker{display:none}
+.my-title-mini-summary:after{content:'⌄';flex:none;font-size:1.3rem;transition:transform .2s;color:var(--muted,#c9aeb9)}
+.my-title-mini[open]>.my-title-mini-summary:after{transform:rotate(180deg)}
+.my-title-mini-heading{min-width:0;flex:1;display:grid;gap:4px}
+.my-title-mini-heading strong{font-size:1rem;overflow-wrap:anywhere}
+.my-title-mini-heading>span{font-size:.83rem;opacity:.72}
+.my-title-mini-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.my-title-mini-chips span{border:1px solid #9995;border-radius:999px;padding:5px 9px;font-size:.78rem;white-space:nowrap}
+.my-title-mini-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px 16px;border-top:1px solid #9994}
+.my-title-mini-stat{display:grid;gap:5px;min-width:0}.my-title-mini-stat span{font-size:.78rem;opacity:.75}.my-title-mini-stat strong{font-size:1.18rem}
+@media(max-width:640px){.my-title-mini-summary{padding:12px;flex-wrap:wrap}.my-title-mini-heading{flex-basis:calc(100% - 35px)}.my-title-mini-chips{justify-content:flex-start;order:3;flex-basis:100%}.my-title-mini-details{padding:12px;gap:6px}}
+/* Особисті завдання: кнопка видалення займає окремий повний рядок. */
+#list>article .mytask-actions .mytask-remove{flex:1 0 100%;width:100%;margin:0;min-height:42px;text-align:center}
+/* Вертикальне центрування в компактному журналі «Мої тайтли». */
+.my-title-mini-summary{min-height:90px;align-items:center}
+.my-title-mini-heading{align-self:center;justify-content:center;line-height:1.35}
+.my-title-mini-heading strong,.my-title-mini-heading>span{line-height:1.35}
+.my-title-mini-chips{align-items:center;align-self:center}
+.my-title-mini-summary:after{align-self:center;line-height:1}
+@media(max-width:640px){.my-title-mini-summary{min-height:0}}
+
+/* Мобільні журнали особистого кабінету: той самий формат карток, що в загальному журналі. */
+@media(max-width:760px){
+  #taskHistoryDialog{box-sizing:border-box;width:calc(100vw - 16px);max-width:none;height:min(840px,calc(100dvh - 16px));max-height:calc(100dvh - 16px);padding:0;overflow:hidden;border-radius:18px;flex-direction:column}
+  #taskHistoryDialog[open]{display:flex}
+  #taskHistoryDialog>h2{flex:none;margin:0;padding:20px 14px 8px;text-align:center;font-size:clamp(1.35rem,5.5vw,1.7rem);line-height:1.25}
+  #taskHistorySubtitle{flex:none;margin:0;padding:0 14px 14px;text-align:center;overflow-wrap:anywhere}
+  #taskHistoryContent{flex:1;min-width:0;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;padding:0 12px;scrollbar-gutter:auto}
+  #taskHistoryDialog>.log-footer{flex:none;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)}
+  #taskHistoryDialog>.log-footer button{width:100%;min-height:44px}
+  #taskHistoryContent .task-history-table{display:block;width:100%;min-width:0;table-layout:auto;border-collapse:separate}
+  #taskHistoryContent .task-history-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;margin:0 0 10px;padding:12px;border:1px solid var(--line);border-radius:13px}
+  #taskHistoryContent .task-history-table tr:first-child{display:none}
+  #taskHistoryContent .task-history-table td{display:block;width:auto;min-width:0;padding:0;border:0;overflow-wrap:anywhere;line-height:1.45}
+  #taskHistoryContent .task-history-table td:nth-child(1){grid-column:1/-1;grid-row:1;font-weight:700}
+  #taskHistoryContent .task-history-table td:nth-child(2){grid-column:1;grid-row:2;color:var(--mute);font-size:.84rem}
+  #taskHistoryContent .task-history-table td:nth-child(3){grid-column:1/-1;grid-row:3;font-weight:600}
+  #taskHistoryContent .task-history-table td:nth-child(4){grid-column:1;grid-row:4;color:var(--mute);font-size:.83rem}
+  #taskHistoryContent .task-history-table td:nth-child(5){grid-column:2;grid-row:4;text-align:right;font-size:.83rem}
+  #taskHistoryContent .my-titles-list{min-width:0;padding:0 0 2px}
+  #taskHistoryContent .my-title-mini{min-width:0}
+  #taskHistoryContent .my-title-mini-summary{min-width:0}
+  #taskHistoryContent .my-title-mini-heading{min-width:0}
+  #taskHistoryContent .my-title-mini-chips span{white-space:normal;overflow-wrap:anywhere}
+}
+
+/* Вирівнювання рядків «Мої тайтли»: назва зліва, лічильники справа. */
+#taskHistoryContent .my-title-mini{margin:0;padding:0;border-top:1px solid #9995}
+#taskHistoryContent .my-title-mini-summary{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;column-gap:12px;align-items:center;min-height:74px;padding:12px 16px;text-align:left;box-sizing:border-box}
+#taskHistoryContent .my-title-mini-heading{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;text-align:left;min-width:0;width:100%;margin:0}
+#taskHistoryContent .my-title-mini-heading strong,#taskHistoryContent .my-title-mini-heading>span{display:block;width:100%;text-align:left;margin:0}
+#taskHistoryContent .my-title-mini-chips{display:flex;justify-content:flex-end;align-items:center;align-self:center;gap:6px;min-width:0}
+#taskHistoryContent .my-title-mini-summary:after{grid-column:3;justify-self:center;align-self:center;margin:0}
+@media(max-width:640px){
+ #taskHistoryContent .my-title-mini-summary{grid-template-columns:minmax(0,1fr) 18px;min-height:0;padding:12px;row-gap:9px}
+ #taskHistoryContent .my-title-mini-heading{grid-column:1;grid-row:1;flex-basis:auto}
+ #taskHistoryContent .my-title-mini-chips{grid-column:1/-1;grid-row:2;justify-content:flex-start;flex-basis:auto;flex-wrap:wrap}
+ #taskHistoryContent .my-title-mini-summary:after{grid-column:2;grid-row:1}
+}
+
+/* Спливна інформація про взяте завдання */
+.assignment-info-dialog{width:min(440px,calc(100vw - 28px));max-width:440px;box-sizing:border-box;padding:0;overflow:hidden}
+.assignment-info-dialog::backdrop{background:rgba(12,5,11,.65)}
+.assignment-info-body{padding:20px;display:grid;gap:15px;min-width:0}
+.assignment-info-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.assignment-info-header h2{font-size:1.08rem;line-height:1.4;margin:0;overflow-wrap:anywhere}
+.assignment-info-close{font-size:1.5rem;line-height:1;padding:0 6px;flex-shrink:0}
+.assignment-info-owner{display:flex;align-items:center;gap:12px;min-width:0;overflow-wrap:anywhere}
+.assignment-info-avatar{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#885b70;color:#fff}
+.assignment-info-due{margin:0;opacity:.8}
+.assignment-info-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-top:1px solid #98748655;padding-top:15px}
+.assignment-info-actions button{white-space:normal;overflow-wrap:anywhere;min-width:0;padding:10px 8px}
+.assignment-info-full{grid-column:1/-1}
+@media(max-width:380px){.assignment-info-actions{grid-template-columns:1fr}.assignment-info-half{grid-column:1/-1}}
+
+/* Компактні сповіщення та векторні іконки */
+.notice-vector{display:block;width:19px;height:19px;flex:none}
+.assignment-remind-button{display:flex;align-items:center;justify-content:center;gap:8px}
+.assignment-remind-button .notice-vector{width:18px;height:18px}
+.notification-popover{width:min(380px,calc(100vw - 24px));padding:16px;box-sizing:border-box}
+.notification-popover .popover-head{margin-bottom:14px}
+.notification-card{padding:13px 14px;margin:9px 0;border:1px solid var(--line,#ffffff30);border-radius:13px;min-width:0;overflow-wrap:anywhere;background:color-mix(in srgb,var(--card,#3c202a) 87%,currentColor 3%)}
+.notification-reminder{border-color:color-mix(in srgb,var(--line,#ffffff30) 65%,#ac8c68 35%)}
+.notification-card-heading{display:flex;align-items:center;gap:10px;min-width:0}
+.notification-icon{width:32px;height:32px;display:grid;place-items:center;flex:none;border-radius:10px;background:color-mix(in srgb,currentColor 8%,transparent)}
+.notification-card-heading-text{display:flex;flex-direction:column;gap:1px;min-width:0}
+.notification-card-heading-text strong,.notification-card-heading>strong{font-size:.92rem;line-height:1.35}
+.notification-card-heading-text span{font-size:.75rem;color:var(--mute);line-height:1.3}
+.notification-title{font-size:.92rem;font-weight:650;line-height:1.4;margin:11px 0 7px}
+.notification-meta{display:flex;flex-wrap:wrap;gap:6px}
+.notification-meta span{padding:4px 8px;border:1px solid var(--line,#ffffff30);border-radius:8px;font-size:.76rem;line-height:1.25}
+.notification-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+.notification-date{font-size:.79rem;color:var(--mute);line-height:1.4;margin:9px 0 0}
+.notification-footer .notification-date{margin:0}
+.notification-ack{border:1px solid var(--line,#ffffff40);border-radius:9px;background:transparent;color:inherit;padding:8px 12px;font-size:.83rem;cursor:pointer;min-height:36px}
+.notification-ack:hover{background:color-mix(in srgb,currentColor 7%,transparent)}
+.notification-ack:disabled{opacity:.5;cursor:wait}
+@media(max-width:640px){.notification-popover{right:10px;left:10px;width:auto;max-height:min(75dvh,600px);padding:14px}.notification-card{padding:12px}.notification-footer{align-items:center}}
+
+/* Компактні нагадування та синхронізований статус прочитання */
+.notification-compact{padding:10px 11px;margin:7px 0;border-radius:11px}
+.notification-compact-head{display:flex;align-items:center;gap:8px;min-width:0}
+.notification-compact-head strong{font-size:.82rem;line-height:1.25;min-width:0}
+.notification-compact-icon{display:grid;place-items:center;flex:none;width:19px;height:19px;color:var(--mute)}
+.notification-compact-icon .notice-vector{width:17px;height:17px}
+.notification-compact-title{font-size:.83rem;line-height:1.3;margin:6px 0 5px;overflow-wrap:anywhere}
+.notification-compact-foot{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0}
+.notification-compact-details{font-size:.7rem;line-height:1.25;color:var(--mute);min-width:0;white-space:nowrap;letter-spacing:-.02em}
+.notification-compact-ack{padding:4px 7px;min-height:26px;font-size:.7rem;line-height:1.2;flex:none;border-radius:7px}
+.notification-compact-read{display:inline-flex;align-items:center;gap:3px;color:#72965e;font-size:.7rem;white-space:nowrap;flex:none}
+.notification-compact-read .notice-vector{width:14px;height:14px}
+.notification-compact-wait{font-size:.7rem;color:var(--mute);white-space:nowrap;flex:none}
+.notification-sent-section{margin-top:14px;padding-top:10px;border-top:1px solid var(--line,#ffffff30)}
+.notification-sent-heading{font-size:.83rem}
+@media(max-width:390px){.notification-compact{padding:9px 8px}.notification-compact-details,.notification-compact-ack,.notification-compact-read,.notification-compact-wait{font-size:.64rem}.notification-compact-foot{gap:4px}.notification-compact-ack{padding:4px 5px}}
+
+/* Особистий кабінет: кожна дія займає всю ширину картки завдання. */
+#list>article .mytask-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%;}
+#list>article .mytask-actions button,#list>article .mytask-actions .mytask-remove{display:block;width:100%;min-width:0;max-width:100%;min-height:42px;flex:none;margin:0;text-align:center;white-space:normal;overflow-wrap:anywhere;}
+
+/* Коротке спливне нагадування: незалежне від стандартних повідомлень про збереження. */
+.reminder-toast{position:fixed;top:76px;right:18px;z-index:10020;width:min(350px,calc(100vw - 24px));box-sizing:border-box;padding:12px 38px 13px 13px;display:flex;align-items:center;gap:11px;border:1px solid var(--line,#ffffff35);border-radius:16px;background:var(--card,#4b2937);color:var(--text,inherit);box-shadow:0 12px 36px #0004;cursor:pointer;text-align:left;opacity:0;transform:translateY(-22px) scale(.96);pointer-events:none;transition:opacity .42s cubic-bezier(.2,.8,.2,1),transform .42s cubic-bezier(.2,.8,.2,1)}
+.reminder-toast.visible{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.reminder-toast[hidden]{display:none!important}
+.reminder-toast-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;background:color-mix(in srgb,currentColor 8%,transparent)}
+.reminder-toast-icon .notice-vector{width:20px;height:20px}
+.reminder-toast-body{min-width:0;flex:1;display:grid;gap:3px}
+.reminder-toast-body strong{font-size:.87rem;line-height:1.2}
+.reminder-toast-body span{font-size:.76rem;line-height:1.3;color:var(--mute);overflow-wrap:anywhere}
+.reminder-toast-dismiss{position:absolute;right:9px;top:8px;width:25px;height:25px;border:0;border-radius:7px;background:transparent;color:inherit;font-size:19px;cursor:pointer}
+.reminder-toast-progress{position:absolute;bottom:0;left:13px;right:13px;height:3px;border-radius:3px;overflow:hidden;background:color-mix(in srgb,currentColor 13%,transparent)}
+.reminder-toast-progress:before{content:'';display:block;width:100%;height:100%;background:currentColor;opacity:.5;transform-origin:left;animation:reminder-countdown 5s linear forwards}
+@keyframes reminder-countdown{to{transform:scaleX(0)}}
+@media(max-width:640px){.reminder-toast{top:64px;right:10px;width:min(350px,calc(100vw - 20px))}}
+@media(prefers-reduced-motion:reduce){.reminder-toast{transition:none}.reminder-toast-progress:before{animation:none}}
+
+/* Вкладки нагадувань адміністратора */
+.notification-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 12px}
+.notification-tab{min-width:0;padding:9px 7px;border:1px solid var(--line,#ffffff40);border-radius:9px;background:transparent;color:inherit;font:inherit;font-size:.81rem;cursor:pointer;text-align:center}
+.notification-tab.active{background:color-mix(in srgb,currentColor 10%,transparent);border-color:color-mix(in srgb,currentColor 32%,transparent);font-weight:700}
+.notification-tab:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+/* Адміністратор: огляд усіх активних завдань без зміни персональних карток. */
+.admin-task-entry{margin:12px 0 16px}
+.admin-task-entry-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border:1px solid var(--line,#9995);border-radius:12px;background:var(--card);color:inherit;font:inherit;font-weight:650;cursor:pointer}
+.admin-task-entry-button:hover,.admin-task-open:hover{background:color-mix(in srgb,currentColor 9%,transparent)}
+.admin-task-entry-button svg{width:18px;height:18px}
+.admin-task-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:9px;margin:0 0 12px}
+.admin-task-filters input,.admin-task-filters select{min-width:0;width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line,#9995);border-radius:10px;background:var(--card);color:inherit;font:inherit}
+.admin-task-open{padding:7px 10px;border:1px solid var(--line,#9995);border-radius:9px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.admin-task-table{min-width:700px}
+@media(max-width:760px){
+.admin-task-filters{grid-template-columns:1fr}
+#taskHistoryContent .admin-task-table tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+#taskHistoryContent .admin-task-table td:nth-child(1){grid-column:1/-1;grid-row:auto;font-weight:700}
+#taskHistoryContent .admin-task-table td:nth-child(2){grid-column:1/-1;font-weight:600}
+#taskHistoryContent .admin-task-table td:last-child{grid-column:1/-1}
+.admin-task-open{width:100%;min-height:40px}
+}
+
+/* Журнал завдань команди: картки та вкладки */
+.team-task-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;background:color-mix(in srgb,var(--card) 84%,black);border-radius:12px;margin-bottom:12px}
+.team-task-tab{border:0;border-radius:9px;padding:11px 8px;background:transparent;color:inherit;font:inherit;cursor:pointer;opacity:.72}
+.team-task-tab.is-active{background:var(--card);box-shadow:0 1px 5px #0002;font-weight:700;opacity:1}
+.team-task-results{display:grid;gap:10px;padding-bottom:8px}
+.team-task-card{display:grid;gap:10px;text-align:left;width:100%;padding:14px 16px;border:1px solid var(--line,#9995);border-radius:13px;background:var(--card);color:inherit;font:inherit;cursor:pointer}
+.team-task-card:hover{border-color:currentColor}
+.team-task-card-top,.team-task-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.team-task-card-top strong{font-size:.92rem}
+.team-task-title{font-size:1rem;overflow-wrap:anywhere}
+.team-task-state{font-size:.82rem;color:#82a75e;text-align:right}
+.team-task-state.is-overdue{color:#d98a53}.team-task-state.is-today{color:#c3a149}.team-task-state.is-done{color:#82a75e}
+.team-task-card-bottom{font-size:.83rem;opacity:.8;flex-wrap:wrap}
+@media(max-width:600px){.team-task-card{padding:12px}.team-task-card-top,.team-task-card-bottom{gap:7px}.team-task-state{font-size:.76rem}}
+
+#monriTeamDialog{width:min(1110px,calc(100vw - 64px));max-width:none;max-height:86dvh;box-sizing:border-box;overflow:auto;padding:22px}
+.monri-admin-shell h3,.monri-admin-panel h4{margin:0}
+.monri-admin-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}
+.monri-admin-panel{display:grid;min-width:0;gap:12px;padding:14px;border:1px solid var(--line,#9995);border-radius:14px}
+.monri-admin-add{display:flex;align-items:stretch;gap:8px;min-width:0}
+.monri-admin-add input{flex:1;min-width:0;padding:9px 11px;border:1px solid var(--line,#9995);border-radius:10px;background:var(--card);color:inherit;font:inherit}
+.monri-admin-roster{display:grid;gap:7px;max-height:52dvh;overflow:auto;align-content:start}
+.monri-admin-row{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:9px 10px;border:1px solid var(--line,#9995);border-radius:10px;min-width:0}
+.monri-admin-identity{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.monri-admin-identity small{opacity:.76}
+.monri-admin-controls{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;flex-shrink:0}
+.monri-admin-add .admin-task-entry-button,.monri-admin-controls .admin-task-entry-button{width:auto;padding:7px 10px;font-size:.84rem;min-height:34px}
+.monri-admin-request{align-items:flex-start;flex-direction:column}
+.monri-admin-footer{padding-top:2px}
+.admin-task-entry{display:grid;gap:8px}
+@media(min-width:950px){.admin-task-entry{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){
+  #monriTeamDialog{width:min(560px,calc(100vw - 22px));padding:14px}
+  .monri-admin-grid{grid-template-columns:1fr;gap:10px}
+  .monri-admin-roster{max-height:none;overflow:visible}
+  .monri-admin-grid .monri-admin-panel:nth-child(2){grid-row:1}
+}
+@media(max-width:430px){
+  .monri-admin-row{align-items:flex-start;flex-direction:column}
+  .monri-admin-controls{justify-content:flex-start}
+  .monri-admin-panel{padding:10px}
+}
+</style>
+</head>
+<body class="guest-mode">
+<main>
+  <div class="page-head"><h1 id="brandHome" role="button" tabindex="0">Монрінет</h1><div class="head-actions"><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Перемкнути тему"></button><button id="bellView" class="theme-toggle header-round" type="button" aria-label="Сповіщення" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="bellCount" class="bell-dot" hidden></span></button><button id="profileView" class="theme-toggle header-round" type="button" aria-label="Особистий кабінет" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg></button><div id="accountMenu" class="account-menu" hidden><div class="account-menu-name" id="accountMenuName"></div><button type="button" id="accountProfile">♙ Особистий кабінет</button><button type="button" id="accountLogout">↪ Вийти</button></div></div></div>
+  <section id="guestScreen" aria-label="Вхід для команди">
+  <div class="guest-wrap">
+    <div class="guest-eyebrow">Командний простір</div>
+    <h2>Вітаємо в Монрінеті!</h2>
+    <p class="guest-subtitle">Внутрішній простір команди перекладу</p>
+    <div class="guest-login-card">
+      <div class="guest-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+      <h3>Доступ лише для команди</h3>
+      <p>Статистика, завдання та особистий кабінет доступні тільки авторизованим учасникам.</p>
+      <form id="guestForm"><label for="guestPassword">Пароль учасника</label><input id="guestPassword" type="password" autocomplete="current-password" placeholder="Введіть пароль" required><p id="guestError" role="alert" aria-live="polite"></p><button id="guestSubmit" type="submit">Увійти</button></form>
+      <p class="guest-note">Доступ надається адміністрацією команди</p>
+    </div>
+    <p class="guest-footer">© Монрінет · Командний простір</p>
+  </div>
+</section>
+  <p id="sum"></p>
+  <div class="bar" id="all"></div>
+  <p id="msg">Завантажую таблицю…</p>
+  <div class="tools">
+    <input id="q" placeholder="Пошук тайтлу">
+    <select id="s">
+      <option value="n">За назвою</option>
+      <option value="d">Спершу майже готові</option>
+      <option value="a">Спершу найменш готові</option>
+    </select>
+    <button id="fold" type="button" hidden>Розгорнути всі завдання</button>
+    <button id="edit" type="button" hidden>Редагувати</button>
+    <button id="logb" type="button" hidden>Журнал</button>
+    <button id="add" type="button" hidden>＋ Новий тайтл</button>
+  </div>
+  <section id="profileIntro" hidden></section><div id="list"></div><aside id="notificationPopover" class="notification-popover" hidden></aside>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="reminderToast" class="reminder-toast" role="status" aria-live="polite" hidden></div>
+
+<dialog id="dp">
+  <form id="fp">
+    <h2>Вхід</h2>
+    <label>Пароль<input id="pw" type="password" autocomplete="current-password" required></label>
+    <p id="perr"></p>
+    <div class="row"><button type="button" id="pc">Скасувати</button><button id="save">Увійти</button></div>
+  </form>
+</dialog>
+
+<dialog id="dl">
+  <h2>Журнал змін</h2>
+  <p id="lerr" role="status" aria-live="polite"></p>
+  <div id="bulk-undo" hidden>
+    <label for="undo-user">Чиї зміни відкочувати?<select id="undo-user" aria-label="Користувач для відкату"><option value="all">Усі користувачі</option></select></label>
+    <button type="button" id="undo-hour">↶ Відкотити останню годину</button>
+    <button type="button" id="undo-day">↶ Відкотити останню добу</button>
+  </div>
+  <div id="lg"></div>
+  <div class="row log-footer"><button type="button" id="lc">Закрити</button></div>
+</dialog>
+
+<dialog id="taskHistoryDialog" class="task-history-dialog" aria-labelledby="taskHistoryTitle">
+  <h2 id="taskHistoryTitle">Історія завдань</h2>
+  <p id="taskHistorySubtitle" class="profile-note"></p>
+  <div id="taskHistoryContent" class="task-history-content"></div>
+  <div class="row log-footer"><button type="button" id="taskHistoryClose">Закрити</button></div>
+</dialog>
+
+<dialog id="dn">
+  <form id="fn">
+    <h2>Новий тайтл</h2>
+    <label>Назва<input name="n" required></label>
+    <label>Мінітег для Telegram<input name="tag" required maxlength="40" placeholder="наприклад, зимокрай" title="Від 2 до 40 літер, цифр або підкреслень, без #"></label>
+    <div class="nums">
+      <label>Усього<input name="t" type="number" min="0" step="1" value="0"></label>
+      <label>Перекладено<input name="tr" type="number" min="0" step="1" value="0"></label>
+      <label>Викладено<input name="p" type="number" min="0" step="1" value="0"></label>
+    </div>
+    <label>Статус у нас<select name="st"><option>В процесі</option><option>Завершено</option><option>Покинуто</option></select></label>
+    <label>Статус оригіналу<select name="o"><option>Онгоінг</option><option>Завершено</option><option>Перерва</option></select></label>
+    <label>Оригінал (посилання)<input name="u" type="url" placeholder="https://"></label>
+    <label>Наш сайт (посилання)<input name="w" type="url" placeholder="https://"></label>
+    <label class="sound-option"><input name="sounds" type="checkbox" checked> Звуки</label>
+    <p id="err"></p>
+    <div class="row"><button type="button" id="nc">Скасувати</button><button id="ok">Додати</button></div>
+  </form>
+</dialog>
+
+<dialog id="de">
+  <form id="fe">
+    <h2>Редагувати тайтл</h2>
+    <label>Назва<input name="n" required maxlength="300"></label>
+    <label>Мінітег для Telegram<input name="tag" required maxlength="40" placeholder="наприклад, зимокрай" title="Від 2 до 40 літер, цифр або підкреслень, без #"></label>
+    <label>Оригінал (посилання)<input name="u" type="url" placeholder="https://"></label>
+    <label>Наш сайт (посилання)<input name="w" type="url" placeholder="https://"></label>
+    <label class="sound-option"><input name="sounds" type="checkbox"> Звуки</label>
+    <p id="eerr"></p>
+    <div class="row"><button type="button" id="ec">Скасувати</button><button type="submit" id="es">Зберегти</button></div>
+  </form>
+</dialog>
+
+<script>
+
+const themeButton=document.getElementById('theme-toggle');
+function setTheme(theme){
+  const value=theme==='light'?'light':'dark';
+  document.documentElement.dataset.theme=value;
+  themeButton.innerHTML=value==='light'
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>';
+  themeButton.setAttribute('aria-label',value==='light'?'Увімкнути темну тему':'Увімкнути світлу тему');
+  themeButton.setAttribute('aria-pressed',String(value==='light'));
+  try{localStorage.setItem('monri-theme',value)}catch(e){}
+}
+let initialTheme='dark';
+try{initialTheme=localStorage.getItem('monri-theme')||'dark'}catch(e){}
+setTheme(initialTheme);
+themeButton.addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light'));
+
+const CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vT2lGcst3ZterMImZCNRHFcLR_MU5TBt41siaBujw0lbR0OvxUQXno8xFoJmfOiSI34hSJ_toF9JYJC/pub?output=csv';
+const TASKS_GID='';
+const API_URL='https://script.google.com/macros/s/AKfycbwbynx8CDL9Ikg2Q6VuZaEq7nE0llvD4u1QNuG7fmfg-tx3JzrOlokb8IXIuKjhP9Nv/exec';
+
+let monriRole='', monriTeam=[], monriReports=[], monriNames={}, monriLinked=false;
+const isAdmin=()=>monriRole==='admin';
+const KINDS=['Клін','Переклад','Тайп','Звуки'];
+const ST=['В процесі','Завершено','Покинуто'];
+const OR=['Онгоінг','Завершено','Перерва'];
+
+
+const $=i=>document.getElementById(i);
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const pct=(a,b)=>b>0?Math.min(100,Math.round(a/b*100)):0;
+const bool=v=>v===true||/^(true|істина|так|1)$/i.test(String(v).trim());
+
+let items=[],tasks=null,chaps=new Map();
+let adminNotificationTab="received";
+let taskReminders=[],sentTaskReminders=[],assignments=[],myTitles=[],viewMode="home",myTab=new Map();
+// Зберігаємо останній екран для поточного користувача.
+// localStorage — запасний варіант для мобільних браузерів, де sessionStorage
+// іноді не відновлюється після перезавантаження вкладки.
+const VIEW_KEY='monri-last-view';
+function savedView(){
+  try {return sessionStorage.getItem(VIEW_KEY)||localStorage.getItem(VIEW_KEY)||'home'}
+  catch(_){try{return localStorage.getItem(VIEW_KEY)||'home'}catch(__){return 'home'}}
+}
+function setView(mode){
+  viewMode=mode==='profile'?'profile':'home';
+  try{sessionStorage.setItem(VIEW_KEY,viewMode)}catch(_){}
+  try{localStorage.setItem(VIEW_KEY,viewMode)}catch(_){}
+}
+let pw=null,me=null,edit=false,pending=0,chain=Promise.resolve();
+let animList=true,popKey=null,newKey=null;
+const opened=new Set();
+try{pw=sessionStorage.getItem('pw');me=sessionStorage.getItem('u')}catch(e){}
+if(me==='адмін'){pw=null;me=null;try{sessionStorage.removeItem('pw');sessionStorage.removeItem('u')}catch(e){}}
+edit=!!(pw&&me);
+document.body.classList.toggle('guest-mode',!edit);
+// Відновлюємо вибраний екран незалежно від того, коли завершиться перевірка входу.
+viewMode=savedView()==='profile'?'profile':'home';
+
+function csv(t){
+  const R=[[]];let v='',q=false;
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(q){if(c=='"'){if(t[i+1]=='"'){v+='"';i++}else q=false}else v+=c}
+    else if(c=='"')q=true;
+    else if(c==','){R.at(-1).push(v);v=''}
+    else if(c=='\n'){R.at(-1).push(v);v='';R.push([])}
+    else if(c!='\r')v+=c;
+  }
+  R.at(-1).push(v);return R;
+}
+function bar(box,p,tr,t){
+  const i=el('i'),b=el('b');
+  i.style.width=pct(p,t)+'%';
+  b.style.width=Math.max(0,pct(tr,t)-pct(p,t))+'%';
+  box.replaceChildren(i,b);
+}
+const info=x=>`Перекладено ${x.tr} з ${x.t}, викладено ${x.p}, залишилось ${Math.max(0,x.t-x.tr)}. У нас: ${x.st}. Оригінал: ${x.o}.`;
+
+function shut(d){
+  if(!d.open||d.classList.contains('closing'))return;
+  d.classList.add('closing');
+  setTimeout(()=>{d.close();d.classList.remove('closing')},160);
+}
+function busy(b,on){b.classList.toggle('busy',on)}
+const chapList=x=>(chaps.get(x.n)||[]).filter(n=>n>x.p);
+const lastCh=x=>Math.max(x.p,...(chaps.get(x.n)||[0]));
+
+/*Автододавання розділів за розкладом*/
+const DAYS=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
+const SCH_KEY='monri-schedule',AUTO_MAX=20;
+const p2=v=>String(v).padStart(2,'0');
+const KYIV_TZ='Europe/Kyiv';
+const kyivParts=d=>Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:KYIV_TZ,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
+const ymd=d=>{const p=kyivParts(d);return p.year+'-'+p.month+'-'+p.day};
+const kyivDate=d=>{const p=kyivParts(d);return p.day+'.'+p.month+'.'+p.year};
+// Звітні періоди змінюються о 00:01 за Києвом, незалежно від часового поясу пристрою.
+const kyivPeriodKey=(date,type)=>{const d=new Date(new Date(date).getTime()-60000);if(Number.isNaN(d.getTime()))return '';const p=kyivParts(d);if(type==='month')return p.year+'-'+p.month;const day=Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day));const weekday=(new Date(day).getUTCDay()+6)%7;return new Date(day-weekday*86400000).toISOString().slice(0,10)};
+const inKyivPeriod=(value,type,now=new Date())=>!!value&&kyivPeriodKey(value,type)===kyivPeriodKey(now,type);
+const kyivDayStart=d=>dnum(ymd(d));
+const dnum=s=>{const [a,b,c]=s.split('-').map(Number);return Math.round(Date.UTC(a,b-1,c)/864e5)};
+const dstr=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)+'-'+p2(d.getUTCDate())};
+const wday=n=>(n+3)%7;
+const domN=n=>new Date(n*864e5).getUTCDate();
+const todayN=()=>dnum(ymd(new Date()));
+const fmtD=s=>s.split('-').reverse().join('.');
+const hit=(s,n)=>s.every===7?wday(n)===s.day:[0,10,20].some(k=>domN(n)===s.day+k);
+const nextRel=(s,from)=>{for(let i=0;i<45;i++)if(hit(s,from+i))return from+i;return from};
+const validSch=s=>!!s&&s.v===2&&((s.every===7&&s.day>=0&&s.day<=6)||(s.every===10&&s.day>=1&&s.day<=10))&&/^\d{4}-\d\d-\d\d$/.test(s.next);
+let SCH={};
+try{SCH=JSON.parse(localStorage.getItem(SCH_KEY)||'{}')||{}}catch(e){SCH={}}
+for(const k of Object.keys(SCH))if(!validSch(SCH[k]))delete SCH[k];
+const saveSch=()=>{try{localStorage.setItem(SCH_KEY,JSON.stringify(SCH))}catch(e){}};
+const live=x=>!/завершено|покинуто/i.test(x.st)&&!/перерв|гіатус|hiatus|завершено/i.test(x.o);
+const nextCh=x=>Math.max(lastCh(x),x.tr)+1;
+function reanchor(x){
+  const s=SCH[x.n];if(!s)return;
+  if(s.brk&&dnum(s.next)>todayN())return;
+  s.next=dstr(nextRel(s,todayN()));saveSch();
+}
+
+function advance(s){
+  const rel=dnum(s.next);
+  s.run=(s.run||0)+1;
+  let nx=nextRel(s,rel+1);
+  const every=s.breakEvery|0;
+  if(every>1&&s.run>=every){
+    const bw=s.breakWeeks>0?s.breakWeeks|0:1;
+    nx=nextRel(s,nx+7*bw);s.run=0;s.brk=true;
+  }else s.brk=false;
+  s.next=dstr(nx);
+}
+
+function holdBreak(x,weeks){
+  const s=SCH[x.n];if(!s)return;
+  const base=Math.max(dnum(s.next),todayN());
+  s.next=dstr(nextRel(s,base+7*weeks));s.brk=true;saveSch();
+}
+
+let autoBusy=false;
+async function autoRun(){
+  if(autoBusy||!edit||!isAdmin()||!tasks||pending)return;
+  autoBusy=true;
+  const added=[];
+  try{
+    const today=todayN();
+    for(const name of Object.keys(SCH)){
+      const s=SCH[name];
+      if(!validSch(s))continue;
+      let x=items.find(i=>i.n===name);if(!x)continue;
+      if(!live(x)){
+        if(dnum(s.next)<today){s.next=dstr(nextRel(s,today));saveSch()}
+        continue;
+      }
+      let k=0;
+      while(dnum(s.next)<=today&&k<AUTO_MAX){
+        x=items.find(i=>i.n===name);if(!x||!live(x))break;
+        const n=nextCh(x);
+        if(n>x.t){const r0=await send({action:'num',name,field:'Усього',value:n});if(r0.stats)apply(r0)}
+        const r=await send({action:'chapters',name,chapter:n});
+        if(r.stats)apply(r);
+        advance(s);saveSch();
+        added.push(name+' №'+n);k++;
+      }
+      if(k>=AUTO_MAX&&dnum(s.next)<=today){s.next=dstr(nextRel(s,today+1));saveSch()}
+    }
+  }catch(e){
+    if(e.message==='Неправильний пароль')logout();
+    toast('Автододавання не вдалося: '+(e.message||'помилка зв’язку'),true);
+    load();
+  }finally{autoBusy=false}
+  if(added.length){toast('Автододано розділ: '+added.join(', '));render()}
+}
+const schOpen=new Set();
+function schedSummary(x,s){
+  if(!s)return 'Автододавання розділів: вимкнено';
+  const when=s.every===7?'щотижня, '+DAYS[s.day]:'кожні 10 днів: '+s.day+', '+(s.day+10)+', '+(s.day+20)+' числа';
+  const st=!live(x)?' (пауза)':(s.brk&&dnum(s.next)>todayN()?' (перерва)':'');
+  return 'Автододавання розділів: '+when+st;
+}
+function schedBox(x){
+  const box=el('div',null,'sched'),wrap=el('details'),w=el('div',null,'nums stat'),s=SCH[x.n];
+  wrap.open=schOpen.has(x.n);
+  wrap.ontoggle=()=>{wrap.open?schOpen.add(x.n):schOpen.delete(x.n)};
+  box.append(wrap);
+  const opt=(t,v)=>Object.assign(el('option',t),{value:String(v)});
+  let kept={breakEvery:s?s.breakEvery|0:0,breakWeeks:s&&s.breakWeeks>0?s.breakWeeks:1};
+  const pl=el('label','Періодичність'),ps=el('select');
+  ps.append(opt('—',''),opt('7 днів',7),opt('10 днів',10));
+  ps.value=s?String(s.every):'';
+  const dl=el('label'),dt=el('span'),ds=el('select');
+  dl.append(dt,ds);
+  const fillDay=(ev,cur)=>{
+    ds.replaceChildren(opt('—',''));
+    if(ev===7){dt.textContent='День тижня';DAYS.forEach((d,i)=>ds.append(opt(d,i)))}
+    else if(ev===10){dt.textContent='Число місяця';for(let d=1;d<=10;d++)ds.append(opt(d+', '+(d+10)+', '+(d+20),d))}
+    else dt.textContent='День виходу';
+    ds.value=cur==null?'':String(cur);
+    ds.disabled=!ev;
+  };
+  fillDay(s?s.every:0,s?s.day:null);
+  const note=el('p',null,'sched-note');
+  const hint='Оберіть періодичність і день, і розділи додаватимуться самі.';
+  const today=todayN();
+  if(!s)note.textContent=hint;
+  else if(!live(x))note.textContent=/завершено|покинуто/i.test(x.st)
+    ?'Тайтл завершено або покинуто у нас: розділи не додаються.'
+    :/завершено/i.test(x.o)
+      ?'Оригінал завершено: розділи не додаються.'
+      :'Оригінал на перерві: лічильник на паузі, розділи не додаються.';
+  else{
+    let t=s.since?'Розклад від '+fmtD(s.since)+'. ':'';
+    t+=s.brk&&dnum(s.next)>today
+      ?'Перерва: розділи не додаються до '+fmtD(s.next)+'. Далі розділ №'+nextCh(x)+'.'
+      :'Наступний розділ №'+nextCh(x)+': '+DAYS[wday(dnum(s.next))]+', '+fmtD(s.next)+'.';
+    if(s.breakEvery>1)t+=' До планової перерви: '+Math.max(0,s.breakEvery-(s.run||0))+' розд.';
+    note.textContent=t;
+  }
+  ps.onchange=()=>{
+    if(SCH[x.n]){kept={breakEvery:SCH[x.n].breakEvery|0,breakWeeks:SCH[x.n].breakWeeks>0?SCH[x.n].breakWeeks:1};delete SCH[x.n];saveSch();toast('Оберіть день виходу')}
+    fillDay(+ps.value||0,null);
+    note.textContent=hint;
+  };
+  ds.onchange=()=>{
+    if(ds.value===''){
+      if(SCH[x.n]){delete SCH[x.n];saveSch();toast('Автододавання вимкнено')}
+      note.textContent=hint;return;
+    }
+    const n={v:2,every:+ps.value,day:+ds.value,since:ymd(new Date()),next:'',run:0,brk:false,...kept};
+    n.next=dstr(nextRel(n,todayN()+1));
+    SCH[x.n]=n;saveSch();toast('Розклад збережено');render();
+  };
+  pl.append(ps);w.append(pl,dl);
+  wrap.append(el('summary',schedSummary(x,s)),w,note);
+  if(!s)return box;
+
+  const bw=el('div',null,'nums stat');
+  const bl=el('label','Кожні (розділів)'),bi=el('input');
+  bi.type='number';bi.min='0';bi.max='99';bi.step='1';bi.placeholder='немає';
+  bi.value=s.breakEvery>1?String(s.breakEvery):'';
+  bi.title='Після скількох розділів буде перерва. Порожньо: без планових перерв';
+  const wl=el('label','Тривалість (тижнів)'),wi=el('input');
+  wi.type='number';wi.min='1';wi.max='52';wi.step='1';wi.value=String(s.breakWeeks>0?s.breakWeeks:1);
+  bi.onchange=()=>{
+    const v=bi.value.trim()===''?0:Number(bi.value);
+    if(!Number.isInteger(v)||v<0||v===1||v>99){toast('Вкажіть ціле число від 2 до 99 або залиште порожнім',true);bi.value=s.breakEvery>1?String(s.breakEvery):'';return}
+    s.breakEvery=v;s.run=Math.min(s.run||0,v?v-1:0);saveSch();render();toast(v?'Планову перерву збережено':'Планові перерви вимкнено');
+  };
+  wi.onchange=()=>{
+    const v=Number(wi.value);
+    if(wi.value.trim()===''||!Number.isInteger(v)||v<1||v>52){toast('Тривалість перерви: ціле число тижнів від 1 до 52',true);wi.value=String(s.breakWeeks>0?s.breakWeeks:1);return}
+    s.breakWeeks=v;saveSch();render();toast('Збережено');
+  };
+  bl.append(bi);wl.append(wi);bw.append(bl,wl);
+  wrap.append(el('p','Планова перерва (порожньо: без перерв)','sched-h'),bw);
+
+  const hr=el('div',null,'addch'),hi=el('input'),hb=el('button','⏸ Поставити перерву');
+  hi.type='number';hi.min='1';hi.max='52';hi.step='1';hi.value='1';
+  hi.setAttribute('aria-label','Кількість тижнів перерви');hi.title='Скільки тижнів не додавати розділи';hb.type='button';
+  hb.onclick=()=>{
+    const v=Number(hi.value);
+    if(hi.value.trim()===''||!Number.isInteger(v)||v<1||v>52){toast('Вкажіть ціле число тижнів від 1 до 52',true);return}
+    holdBreak(x,v);toast('Перерва: наступний розділ не раніше '+fmtD(s.next));render();
+  };
+  hr.append(hi,hb);wrap.append(el('p','Позапланова перерва: на скільки тижнів зупинити','sched-h'),hr);
+  if(s.brk&&dnum(s.next)>today){
+    const cb=el('button','⏵ Зняти перерву','edit-title');cb.type='button';
+    cb.style.marginTop='8px';
+    cb.onclick=()=>{s.next=dstr(nextRel(s,todayN()));s.brk=false;saveSch();render();autoRun()};
+    wrap.append(cb);
+  }
+  return box;
+}
+
+function todo(x){
+  const nums=chapList(x),d=el('details');
+  d.open=opened.has(x.n);
+  d.ontoggle=()=>{
+    const was=opened.has(x.n);
+    if(d.open===was)return;            
+    d.open?opened.add(x.n):opened.delete(x.n);
+    d.classList.toggle('fresh',d.open);
+  };
+  if(!nums.length){
+    d.append(el('summary','Наступні розділи: немає'),
+      el('p','У завданнях поки немає невикладених розділів.'));
+    if(edit)d.append(addCh(x));
+    return d;
+  }
+  let done=0;
+  const tb=el('table'),hr=el('tr');
+  const kinds=x.sounds?KINDS:KINDS.slice(0,3);
+  hr.append(...['Розділ',...kinds].map(k=>el('th',k)));tb.append(hr);
+  for(const n of nums){
+    const v=[...(tasks.get(x.n+'|'+n)||[false,false,false,false])];
+    if(n<=x.tr)v[1]=true;
+    done+=v.slice(0,kinds.length).filter(Boolean).length;
+    const r=el('tr');
+    if(newKey===x.n+'|'+n)r.className='new';
+    r.append(el('th',n));
+    v.slice(0,kinds.length).forEach((ok,i)=>{
+      const c=el('td'),lock=i==1&&n<=x.tr,key=x.n+'|'+n+'|'+i;
+      const taken=!ok&&assignments.find(t=>t.name===x.n&&t.chapter===n&&t.kind===KINDS[i]&&t.state==='У роботі');
+      let m;
+      if(taken){
+        m=el('button','◷','clock-inprogress');
+        m.title='У роботі: '+memberNick(taken.owner)+' · до '+formatDue(taken.due);
+        m.type='button';
+        m.onclick=()=>openAssignmentInfo(taken);
+      }else if(edit&&!lock){
+        m=el('button',ok?'✓':'–',ok?'ok':'');m.type='button';m.onclick=()=>toggle(x,n,i,!ok);
+        m.title=KINDS[i]+(ok?': зроблено':': не зроблено');
+      }else{
+        m=el('span',ok?'✓':'–',ok?'ok':'');
+        m.title=KINDS[i]+(ok?': зроблено':': не зроблено');
+      }
+      if(popKey===key)m.classList.add('pop');
+      m.setAttribute('aria-label',m.title);
+      c.append(m);
+      
+      r.append(c);
+    });
+    tb.append(r);
+  }
+  d.append(el('summary',`Наступні розділи: ${nums.length} (завдань зроблено ${done} з ${nums.length*kinds.length})`),tb);
+  if(edit)d.append(addCh(x));
+  return d;
+}
+function addCh(x){
+  const w=el('div',null,'addch'),i=el('input'),b=el('button','＋ Додати розділ');
+  i.type='number';i.min='1';i.step='1';i.value=String(lastCh(x)+1);
+  i.setAttribute('aria-label','Номер розділу');i.title='Номер нового розділу';b.type='button';
+  b.onclick=()=>{
+    const n=Number(i.value);
+    if(i.value.trim()===''||!Number.isSafeInteger(n)||n<1){toast('Введіть додатний цілий номер розділу',true);return}
+    if((chaps.get(x.n)||[]).includes(n)){toast('Розділ №'+n+' уже є у завданнях',true);return}
+    b.disabled=true;
+    opened.add(x.n);newKey=x.n+'|'+n;
+    act({action:'chapters',name:x.n,chapter:n},'Додано розділ №'+n)
+      .finally(()=>{b.disabled=false});
+  };
+  w.append(i,b);return w;
+}
+
+function parseStats(rows){
+  const [h,...r]=rows,g=(w,n)=>String(w[h.indexOf(n)]??'').trim(),num=v=>parseInt(v)||0;
+  if(!h.includes('Назва'))throw 0;
+  return r.map(w=>({
+    n:g(w,'Назва'),st:g(w,'Статус у нас'),o:g(w,'Статус оригіналу'),
+    t:num(g(w,'Усього')),tr:num(g(w,'Перекладено')),p:num(g(w,'Викладено')),
+    u:g(w,'Оригінал'),w:g(w,'Наш сайт'),sounds:!h.includes('Звуки')||!['false','ні','0'].includes(g(w,'Звуки').toLowerCase())
+  })).filter(x=>x.n);
+}
+function parseTasks(rows){
+  const [h,...r]=rows,i=['Назва','Розділ',...KINDS].map(n=>h.indexOf(n));
+  if(i.includes(-1))throw 0;
+  const m=new Map(),c=new Map();
+  for(const w of r){
+    const name=String(w[i[0]]??'').trim(),n=parseFloat(w[i[1]]);
+    if(!name||isNaN(n))continue;
+    m.set(name+'|'+n,i.slice(2).map(j=>bool(w[j]??'')));
+    if(!c.has(name))c.set(name,[]);
+    c.get(name).push(n);
+  }
+  for(const a of c.values())a.sort((x,y)=>x-y);
+  chaps=c;return m;
+}
+
+function totals(){
+  let t=0,tr=0,p=0;
+  items.forEach(x=>{t+=x.t;tr+=Math.min(x.tr,x.t);p+=Math.min(x.p,x.t)});
+  $('sum').textContent=`${items.length} тайтлів, перекладено ${tr} з ${t} розділів (${pct(tr,t)}%), викладено ${p}`;
+  bar($('all'),p,tr,t);
+}
+
+function formatDue(value){const d=new Date(value);return Number.isNaN(d.getTime())?'—':kyivDate(d)}
+function isPublishedAssignment(t){const title=items.find(x=>x.n===t.name);return !!title&&Number(t.chapter)<=title.p}
+function myTaskItems(x){return assignments.filter(t=>t.owner===String(me)&&t.name===x.n&&t.state==='У роботі'&&Number(t.chapter)>x.p)}
+function teamDeadlineLabel(value){
+  const d=new Date(value);
+  if(!Number.isFinite(d.getTime()))return 'Дедлайн не вказано';
+  const kyivDay=date=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
+  const diff=Math.round((Date.parse(kyivDay(d)+'T00:00:00Z')-Date.parse(kyivDay(new Date())+'T00:00:00Z'))/86400000);
+  if(diff<0)return 'Прострочено на '+Math.abs(diff)+' дн.';
+  if(diff===0)return 'Сьогодні';
+  if(diff===1)return 'Залишився 1 день';
+  return 'Залишилося '+diff+' дн.';
+}
+function openAdminActiveTasks(){
+  if(!isAdmin())return;
+  $('taskHistoryTitle').textContent='Завдання команди';
+  const content=$('taskHistoryContent');content.replaceChildren();
+  const tasks=assignments.filter(t=>t.state==='Виконано'||(t.state==='У роботі'&&!isPublishedAssignment(t)));
+  const counts={active:tasks.filter(t=>t.state==='У роботі').length,done:tasks.filter(t=>t.state==='Виконано').length};
+  $('taskHistorySubtitle').textContent='Журнал завдань усіх учасників';
+  let status='active';
+  const tabs=el('div',null,'team-task-tabs');
+  const active=el('button','Активні ('+counts.active+')','team-task-tab');
+  const done=el('button','Виконані ('+counts.done+')','team-task-tab');
+  active.type=done.type='button';tabs.append(active,done);content.append(tabs);
+  const controls=el('div',null,'admin-task-filters');
+  const search=el('input');search.type='search';search.placeholder='Пошук за тайтлом, розділом, завданням…';search.setAttribute('aria-label','Пошук завдань команди');
+  const select=el('select');select.setAttribute('aria-label','Фільтр за учасником');
+  const everyone=el('option','Усі учасники');everyone.value='';select.append(everyone);
+  for(const owner of [...new Set(tasks.map(t=>t.owner))].sort((a,b)=>memberNick(a).localeCompare(memberNick(b),'uk'))){
+    const option=el('option',memberNick(owner));option.value=owner;select.append(option);
+  }
+  controls.append(search,select);content.append(controls);
+  const result=el('div',null,'team-task-results');content.append(result);
+  function refresh(){
+    active.classList.toggle('is-active',status==='active');done.classList.toggle('is-active',status==='done');
+    active.setAttribute('aria-pressed',String(status==='active'));done.setAttribute('aria-pressed',String(status==='done'));
+    result.replaceChildren();
+    const q=search.value.trim().toLocaleLowerCase('uk');
+    const filtered=tasks.filter(t=>(status==='active'?t.state==='У роботі':t.state==='Виконано')&&
+      (!select.value||t.owner===select.value)&&
+      (!q||[t.name,t.chapter,t.label,t.kind,memberNick(t.owner)].join(' ').toLocaleLowerCase('uk').includes(q)))
+      .sort((a,b)=>status==='active'?new Date(a.due)-new Date(b.due):new Date(b.completed)-new Date(a.completed));
+    if(!filtered.length){result.append(el('p','За цими умовами завдань немає.','profile-note'));return}
+    for(const t of filtered){
+      const card=el('button',null,'team-task-card');card.type='button';
+      const top=el('div',null,'team-task-card-top');
+      const person=el('strong',memberNick(t.owner));
+      const state=el('span',status==='active'?teamDeadlineLabel(t.due):'✓ Виконано','team-task-state');
+      if(status==='active'){
+        const diff=new Date(t.due)-new Date();
+        if(diff<0)state.classList.add('is-overdue');else if(teamDeadlineLabel(t.due)==='Сьогодні')state.classList.add('is-today');
+      }else state.classList.add('is-done');
+      top.append(person,state);
+      card.append(top,el('strong',t.name,'team-task-title'));
+      const bottom=el('div',null,'team-task-card-bottom');
+      bottom.append(el('span','Розділ '+t.chapter+' · '+(t.label||t.kind)));
+      if(status==='done'&&t.completed)bottom.append(el('span','Завершено: '+formatDue(t.completed)));
+      else bottom.append(el('span','Переглянути ›'));
+      card.append(bottom);
+      card.onclick=()=>status==='active'?openAssignmentInfo(t):openTeamCompletedTask(t);
+      result.append(card);
+    }
+  }
+  active.onclick=()=>{status='active';refresh()};done.onclick=()=>{status='done';refresh()};
+  search.oninput=refresh;select.onchange=refresh;refresh();
+  $('taskHistoryDialog').showModal();
+}
+function openTeamCompletedTask(t){
+  const dialog=el('dialog',null,'mytask-dialog assignment-info-dialog'),wrap=el('div',null,'assignment-info-body');
+  const header=el('div',null,'assignment-info-header');
+  const close=el('button','×','assignment-info-close');close.type='button';close.setAttribute('aria-label','Закрити');close.onclick=()=>dialog.close();
+  header.append(el('h2','✓ Розділ '+t.chapter+' · '+(t.label||t.kind)),close);wrap.append(header);
+  wrap.append(el('p','Учасник: '+memberNick(t.owner)));
+  wrap.append(el('p',t.name));
+  wrap.append(el('p','Виконано: '+(t.completed?formatDue(t.completed):'дата невідома'),'assignment-info-due'));
+  dialog.append(wrap);document.body.append(dialog);dialog.onclose=()=>dialog.remove();
+  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.showModal();
+}
+function openTaskHistory(type){
+  if(type==='titles'){
+    const selected=items.filter(x=>myTitles.includes(x.n));
+    $('taskHistoryTitle').textContent='Мої тайтли';
+    $('taskHistorySubtitle').textContent='Тайтли учасника · '+memberNick(me)+' · '+selected.length;
+    const content=$('taskHistoryContent');content.replaceChildren();
+    if(!selected.length){content.append(el('p','Ви ще не додали жодного тайтлу до особистого кабінету.','profile-note'))}
+    else{
+      const list=el('div',null,'my-titles-list');
+      for(const x of selected){
+        const active=assignments.filter(t=>t.owner===String(me)&&t.name===x.n&&t.state==='У роботі'&&!isPublishedAssignment(t)).length;
+        const card=el('details',null,'my-title-mini');
+        const summary=el('summary',null,'my-title-mini-summary');
+        const title=el('div',null,'my-title-mini-heading');
+        title.append(el('strong',x.n),el('span',x.st||'—'));
+        const chips=el('div',null,'my-title-mini-chips');
+        chips.append(el('span',`${x.p} / ${x.t} викладено`),el('span',active?`${active} у роботі`:'Немає активних'));
+        summary.append(title,chips);
+        const details=el('div',null,'my-title-mini-details');
+        for(const [label,value] of [['Усього',x.t],['Перекладено',x.tr],['Викладено',x.p]]){
+          const stat=el('div',null,'my-title-mini-stat');stat.append(el('span',label),el('strong',String(value)));details.append(stat);
+        }
+        card.append(summary,details);list.append(card);
+      }
+      content.append(list);
+    }
+    $('taskHistoryDialog').showModal();
+    return;
+  }
+  const now=new Date();
+  const own=assignments.filter(t=>t.owner===String(me));
+  const completed=own.filter(t=>t.state==='Виконано');
+  const validCompleted=t=>t.completed&&!Number.isNaN(new Date(t.completed).getTime());
+  const list=(type==='all'?completed:type==='week'?completed.filter(t=>validCompleted(t)&&inKyivPeriod(t.completed,'week',now)):type==='month'?completed.filter(t=>validCompleted(t)&&inKyivPeriod(t.completed,'month',now)):own.filter(t=>t.state==='У роботі'&&!isPublishedAssignment(t)))
+    .sort((a,b)=>new Date(type==='active'?a.due:b.completed||0)-new Date(type==='active'?b.due:a.completed||0));
+  const names={all:'Усього виконано',week:'Виконано за тиждень',month:'Виконано за місяць',active:'Завдання у роботі'};
+  $('taskHistoryTitle').textContent=names[type]||'Мої завдання';
+  $('taskHistorySubtitle').textContent='Особиста історія · '+memberNick(me)+' · '+list.length+' завдань';
+  const content=$('taskHistoryContent');content.replaceChildren();
+  if(!list.length){content.append(el('p',type==='active'?'Зараз немає завдань у роботі.':'За цей період виконаних завдань немає.','profile-note'))}
+  else{
+    const table=el('table',null,'task-history-table'),head=el('tr');
+    ['Тайтл','Розділ','Завдання',type==='active'?'Дедлайн':'Виконано','Стан'].forEach(v=>head.append(el('th',v)));
+    table.append(head);
+    for(const t of list){
+      const tr=el('tr');
+      [t.name,'№'+t.chapter,t.label||t.kind,formatDue(type==='active'?t.due:t.completed),t.state].forEach(v=>tr.append(el('td',v)));
+      table.append(tr);
+    }
+    content.append(table);
+  }
+  $('taskHistoryDialog').showModal();
+}
+$('taskHistoryClose').onclick=()=>$('taskHistoryDialog').close();
+$('taskHistoryDialog').addEventListener('click',e=>{if(e.target===$('taskHistoryDialog'))$('taskHistoryDialog').close()});
+function renderProfileIntro(overdue){
+  const root=$('profileIntro');root.replaceChildren();
+  const heading=el('h2',viewMode==='alerts'?'Мої сповіщення':'Особистий кабінет · '+memberNick(me));root.append(heading);
+  if(viewMode==='alerts'){
+    root.append(el('p',overdue.length?'Прострочених завдань: '+overdue.length:'Прострочених завдань немає.'));
+    for(const t of overdue)root.append(el('p','🔔 '+t.name+' · розділ '+t.chapter+' · '+t.label+' · дедлайн '+formatDue(t.due)));
+    root.append(el('p','Push-сповіщення потребують окремого налаштування сервісу доставки.','profile-note'));
+    return;
+  }
+  const now=new Date();
+  const own=assignments.filter(t=>t.owner===String(me));
+  const activeOwn=own.filter(t=>!isPublishedAssignment(t));
+  const completed=own.filter(t=>t.state==='Виконано');const counts=[['Усього виконано',completed.length,'all'],['За тиждень',completed.filter(t=>inKyivPeriod(t.completed,'week',now)).length,'week'],['За місяць',completed.filter(t=>inKyivPeriod(t.completed,'month',now)).length,'month'],['У роботі',activeOwn.filter(t=>t.state==='У роботі').length,'active'],['Мої тайтли',myTitles.length,'titles']];
+  const statsSection=el('section',null,'profile-stats-static');const grid=el('div',null,'profile-summary');for(const [label,num,type] of counts){const box=el(type?'button':'div',null,type?'profile-stat-clickable':'profile-stat-static');if(type){box.type='button';box.setAttribute('aria-label','Переглянути: '+label);box.onclick=()=>openTaskHistory(type)}box.append(el('strong',String(num)),el('span',label));grid.append(box)}statsSection.append(grid);root.append(statsSection);if(isAdmin()){
+    const adminTools=el('div',null,'admin-task-entry');
+    const button=el('button',null,'admin-task-entry-button');button.type='button';
+    button.append(notificationIcon('clock'),document.createTextNode(' Завдання команди'));
+    button.onclick=openAdminActiveTasks;adminTools.append(button);
+    adminTools.append(monriBtn('Команда і запити'+(monriReports.length?' ('+monriReports.length+')':''),monriOpenTeam));
+    const sentNotice=monriBtn('Надіслані нагадування',()=>openNotifications('sent'));sentNotice.dataset.notificationTrigger='1';adminTools.append(sentNotice);
+    root.append(adminTools);
+  }
+  if(isAdmin())root.append(monriBtn('Змінити пароль',monriPasswordUI));
+  root.append(monriBtn(monriLinked?'✓ Telegram прив’язано':'Прив’язати Telegram',monriOpenLink,monriLinked));
+  root.append(el('p','Тут відображаються лише тайтли, які ви додали до свого кабінету.','profile-note'));
+}
+function myTasksPanel(x){
+  const wrap=el('div',null,'my-tasks-panel'),own=myTaskItems(x),available=el('div',null,'available-tasks');
+  const disclosure=el('details',null,'available-disclosure');
+  disclosure.open=myTab.get(x.n)===true;
+  disclosure.ontoggle=()=>myTab.set(x.n,disclosure.open);
+  const summary=el('summary','Доступні завдання');
+  disclosure.append(summary);wrap.append(disclosure);
+  const chapters=chapList(x);
+  if(!chapters.length){wrap.append(el('p','Для цього тайтлу ще немає розділів.','profile-note'));return wrap}
+  const chooser=el('div',null,'chapter-chooser'),lab=el('label','Розділ'),sel=el('select');
+  chapters.forEach(n=>{const o=el('option','Розділ '+n);o.value=String(n);sel.append(o)});
+  lab.append(sel);chooser.append(lab);disclosure.append(chooser,available);
+  const mine=el('div',null,'my-own-list');wrap.append(el('h3','Мої завдання'),mine);
+  const refresh=()=>{
+    const n=Number(sel.value);available.replaceChildren();mine.replaceChildren();
+    const flags=tasks&&tasks.get(x.n+'|'+n)||[false,false,false,false];
+    (x.sounds?KINDS:KINDS.slice(0,3)).forEach((kind,i)=>{
+      const taken=assignments.find(t=>t.name===x.n&&t.chapter===n&&t.kind===kind&&t.state==='У роботі');
+      const completed=flags[i]===true||(i===1&&n<=x.tr);
+      const line=el('div',null,'available-line'),left=el('div',null,'available-label');
+      left.append(el('span',completed?'✓':taken?'◷':'○','task-indicator'),el('span',kind));line.append(left);
+      if(completed)line.append(el('span','Виконано','task-state'));
+      else if(taken)line.append(el('span','У роботі · '+memberNick(taken.owner),'task-state'));
+      else {const b=el('button','Взяти');b.type='button';b.onclick=()=>openMyTaskForm(x,n,kind);line.append(b)}
+      available.append(line);
+    });
+    const other=el('div',null,'available-line'),otherLabel=el('div','⊕  Інше','available-label'),otherButton=el('button','Створити');
+    otherButton.type='button';otherButton.onclick=()=>openMyTaskForm(x,n,'Власне');other.append(otherLabel,otherButton);available.append(other);
+    const selected=own;
+    if(!selected.length)mine.append(el('p','Тут поки немає ваших завдань.','profile-note'));
+    for(const t of selected){
+      const card=el('div',null,'mytask-card');if(t.state==='У роботі'&&new Date(t.due)<new Date())card.classList.add('overdue');
+      card.append(el('strong','◷ '+t.label));
+      card.append(el('p','Розділ '+t.chapter+' · Дедлайн: '+formatDue(t.due)+(new Date(t.due)<new Date()?' · Прострочено':' · У роботі'),'mytask-meta'));
+      const actions=el('div',null,'mytask-actions');
+      if(t.state!=='Виконано'){
+        const done=el('button','Позначити виконаним');done.type='button';done.onclick=()=>{if(confirm('Позначити завдання виконаним?'))act({action:'myTask',operation:'complete',id:t.id,value:true},'Завдання виконано')};actions.append(done);
+        const change=el('button','Змінити дедлайн');change.type='button';change.onclick=()=>openDeadlineEditor(t);actions.append(change);
+      }
+      const remove=el('button','Відмовитися від завдання');remove.classList.add('mytask-remove');remove.type='button';remove.onclick=()=>{if(confirm('Відмовитися від цього завдання?'))act({action:'myTask',operation:'remove',id:t.id},'Ви відмовилися від завдання')};actions.append(remove);
+      card.append(actions);mine.append(card);
+    }
+  };
+  sel.onchange=refresh;refresh();return wrap;
+}
+function openAssignmentInfo(t){
+  const mine=String(t.owner)===String(me),admin=isAdmin();
+  const dialog=el('dialog',null,'mytask-dialog assignment-info-dialog'),wrap=el('div',null,'assignment-info-body');
+  const header=el('div',null,'assignment-info-header'),title=el('h2','◷ Розділ '+t.chapter+' · '+(t.label||t.kind));
+  const close=el('button','×','assignment-info-close');close.type='button';close.setAttribute('aria-label','Закрити');close.onclick=()=>dialog.close();header.append(title,close);wrap.append(header);
+  const owner=el('div',null,'assignment-info-owner'),avatar=el('span','♙','assignment-info-avatar');
+  owner.append(avatar,el('strong',memberNick(t.owner)+(mine?' (Ви)':'')));wrap.append(owner);
+  wrap.append(el('p','Дедлайн: '+formatDue(t.due),'assignment-info-due'));
+  const actions=el('div',null,'assignment-info-actions');
+  function actionButton(label,callback,cls){const b=el('button',label,cls||'');b.type='button';b.onclick=callback;actions.append(b);return b}
+  if(mine){
+    actionButton('Позначити виконаним',()=>{if(confirm('Позначити завдання виконаним?')){dialog.close();act({action:'myTask',operation:'complete',id:t.id,value:true},'Завдання виконано')}},'assignment-info-half');
+    actionButton('Змінити дедлайн',()=>{dialog.close();openDeadlineEditor(t)},'assignment-info-half');
+    actionButton('Відмовитися від завдання',()=>{if(confirm('Відмовитися від цього завдання?')){dialog.close();act({action:'myTask',operation:'remove',id:t.id},'Ви відмовилися від завдання')}},'assignment-info-full');
+  }else if(admin){
+    actionButton('Змінити дедлайн',()=>{dialog.close();openDeadlineEditor(t)},'assignment-info-full');
+    if(t.kind!=='Власне')actionButton('Звільнити завдання',()=>{
+      if(confirm('Зняти призначення, щоб завдання могла взяти інша учасниця?')){
+        dialog.close();act({action:'myTask',operation:'remove',id:t.id},'Завдання звільнено');
+      }
+    },'assignment-info-full');
+    const remind=actionButton('Нагадати',()=>{remind.disabled=true;act({action:'remindTask',id:t.id},'Нагадування надіслано').finally(()=>{remind.disabled=false;dialog.close()})},'assignment-info-full');remind.prepend(notificationIcon());remind.classList.add('assignment-remind-button');
+  }
+  if(actions.children.length)wrap.append(actions);
+  dialog.append(wrap);document.body.append(dialog);dialog.onclose=()=>dialog.remove();
+  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.showModal();
+}
+function confirmAssignedDone(t){
+  if(!edit||String(t.owner)!==String(me))return;
+  const dialog=el('dialog',null,'mytask-dialog'),wrap=el('div');
+  wrap.append(el('h2','Завдання виконано?'));
+  wrap.append(el('p',t.name+' · розділ '+t.chapter+' · '+t.label,'profile-note'));
+  const actions=el('div',null,'dialog-actions');
+  const no=el('button','Ні, скасувати дію'),yes=el('button','Так, виконано');
+  no.type=yes.type='button';no.onclick=()=>dialog.close();
+  yes.onclick=()=>{yes.disabled=true;act({action:'myTask',operation:'complete',id:t.id,value:true},'Завдання виконано').finally(()=>dialog.close())};
+  actions.append(no,yes);wrap.append(actions);dialog.append(wrap);
+  document.body.append(dialog);dialog.onclose=()=>dialog.remove();dialog.showModal();
+}
+function dateInputValue(days){const d=new Date(Date.now()+days*86400000);return ymd(d)}
+function openDeadlineEditor(t){
+  const dialog=el('dialog',null,'mytask-dialog'),form=el('form');form.append(el('h2','Змінити дедлайн'));
+  const label=el('label','Нова дата'),input=el('input');input.type='date';input.min=dateInputValue(0);input.value=ymd(new Date(t.due));label.append(input);form.append(label);
+  const row=el('div',null,'dialog-actions'),cancel=el('button','Скасувати'),save=el('button','Зберегти');cancel.type='button';cancel.onclick=()=>dialog.close();save.type='submit';row.append(cancel,save);form.append(row);dialog.append(form);document.body.append(dialog);dialog.onclose=()=>dialog.remove();
+  form.onsubmit=e=>{e.preventDefault();if(!input.value)return;save.disabled=true;act({action:'myTask',operation:'deadline',id:t.id,due:input.value+'T23:59:59'},'Дедлайн змінено').finally(()=>dialog.close())};dialog.showModal();
+}
+function openMyTaskForm(x,chapter,kind){
+  if(!edit)return;
+  const ns=chapList(x);if(!ns.length){toast('Спочатку додайте розділ.',true);return}
+  const dialog=el('dialog',null,'mytask-dialog'),form=el('form');
+  const own=kind==='Власне';form.append(el('h2',own?'Інше завдання':'Взяти завдання'));
+  form.append(el('p',x.n+' · розділ '+(chapter||ns[0])+(own?'':' · '+kind),'profile-note'));
+  const name=el('input');name.placeholder='Наприклад, перевірити переклад';name.maxLength=160;
+  if(own){const nameLabel=el('label','Назва завдання');name.required=true;nameLabel.append(name);form.append(nameLabel)}
+  const due=el('input');due.type='date';due.required=true;due.min=dateInputValue(0);due.value=dateInputValue(7);
+  const dl=el('label','Дедлайн');dl.append(due);form.append(dl);
+  form.append(el('p','За замовчуванням — через 7 днів. Можна вибрати іншу дату.','profile-note'));
+  const buttons=el('div',null,'dialog-actions'),cancel=el('button','Скасувати'),save=el('button',own?'Створити завдання':'Підтвердити');cancel.type='button';save.type='submit';cancel.onclick=()=>dialog.close();buttons.append(cancel,save);form.append(buttons);dialog.append(form);document.body.append(dialog);dialog.onclose=()=>dialog.remove();
+  form.onsubmit=e=>{e.preventDefault();const label=own?name.value.trim():kind;if(!label||!due.value)return;save.disabled=true;
+    act({action:'myTask',operation:'add',name:x.n,chapter:Number(chapter||ns[0]),kind:own?'Власне':kind,label,due:due.value+'T23:59:59'},'Завдання додано').finally(()=>dialog.close());
+  };dialog.showModal();
+}
+function notificationIcon(kind='bell'){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');svg.classList.add('notice-vector');
+  const paths=kind==='check'?['M20 6 9 17l-5-5']:kind==='clock'?['M12 6v6l4 2','M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20']:['M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9','M10 21h4'];
+  for(const d of paths){const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',d);svg.append(path)}return svg;
+}
+function renderNotifications(){
+  const pop=$('notificationPopover');pop.replaceChildren();
+  const top=el('div',null,'popover-head'),heading=el('strong','Сповіщення'),close=el('button','×');close.type='button';close.setAttribute('aria-label','Закрити сповіщення');close.onclick=closeNotifications;top.append(heading,close);pop.append(top);
+  const now=Date.now(),list=assignments.filter(t=>t.owner===String(me)&&!isPublishedAssignment(t)&&t.state==='У роботі'&&new Date(t.due).getTime()-now<=3*86400000).sort((a,b)=>new Date(a.due)-new Date(b.due));
+  const admin=isAdmin();
+  if(admin){
+    const tabs=el('div',null,'notification-tabs');
+    for(const [key,label] of [['received','Отримані'],['sent','Надіслані']]){
+      const button=el('button',label,'notification-tab'+(adminNotificationTab===key?' active':''));
+      button.type='button';button.setAttribute('aria-pressed',String(adminNotificationTab===key));
+      button.onclick=e=>{e.stopPropagation();adminNotificationTab=key;renderNotifications()};tabs.append(button);
+    }
+    pop.append(tabs);
+  }
+  function reminderCard(reminder,sent){
+    const line=el('article',null,'notification-card notification-reminder notification-compact');
+    const head=el('div',null,'notification-compact-head'),mark=el('span',null,'notification-compact-icon');mark.append(notificationIcon(reminder.readAt?'check':'bell'));
+    const heading=el('strong',sent?'Нагадування для '+memberNick(reminder.owner)+' · '+memberNick(reminder.sender||'Адмінікс'):'Нагадування від '+memberNick(reminder.sender||'Адмінікс'));head.append(mark,heading);line.append(head);
+    line.append(el('div',reminder.name+' · Розділ '+reminder.chapter,'notification-compact-title'));
+    const foot=el('div',null,'notification-compact-foot');
+    const details=el('span',(reminder.label||'Завдання')+' · Дедлайн: '+formatDue(reminder.due),'notification-compact-details');foot.append(details);
+    if(reminder.readAt){const done=el('span',null,'notification-compact-read');done.append(notificationIcon('check'),document.createTextNode('Прочитано'));done.title='Прочитано: '+formatDue(reminder.readAt);foot.append(done)}
+    else if(sent){foot.append(el('span','Очікує','notification-compact-wait'))}
+    else{const ack=el('button','Прочитано','notification-ack notification-compact-ack');ack.type='button';ack.onclick=()=>{ack.disabled=true;act({action:'readReminder',id:reminder.id},'Нагадування прочитано').finally(()=>{ack.disabled=false})};foot.append(ack)}
+    line.append(foot);return line;
+  }
+  if(admin&&adminNotificationTab==='sent'){
+    if(!sentTaskReminders.length)pop.append(el('p','Надісланих нагадувань поки немає.','profile-note'));
+    for(const reminder of sentTaskReminders)pop.append(reminderCard(reminder,true));
+    return;
+  }
+  if(!list.length&&!taskReminders.length)pop.append(el('p','Нових сповіщень немає.','profile-note'));
+  for(const reminder of taskReminders)pop.append(reminderCard(reminder,false));
+  for(const t of list){
+    const line=el('article',null,'notification-card notification-deadline'),head=el('div',null,'notification-card-heading'),mark=el('span',null,'notification-icon');mark.append(notificationIcon('clock'));head.append(mark,el('strong',t.label+' · розділ '+t.chapter));line.append(head);
+    line.append(el('div',t.name,'notification-title'));line.append(el('p',new Date(t.due)<new Date()?'Прострочено':'Дедлайн: '+formatDue(t.due),'notification-date'));pop.append(line);
+  }
+}
+$('brandHome').onclick=()=>switchView('home');
+$('brandHome').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('brandHome').click()}};
+let profileStatsOpen=false;
+function closeAccountMenu(){const m=$('accountMenu');m.hidden=true;$('profileView').setAttribute('aria-expanded','false')}
+function closeNotifications(){ $('notificationPopover').hidden=true;$('bellView').setAttribute('aria-expanded','false'); }
+function openNotifications(tab){
+  if(!edit)return;
+  closeAccountMenu();
+  if(tab)adminNotificationTab=(tab==='sent'&&isAdmin())?'sent':'received';
+  const pop=$('notificationPopover');
+  pop.hidden=false;
+  renderNotifications();
+  $('bellView').setAttribute('aria-expanded','true');
+  if(tab)pop.querySelector('.popover-head button')?.focus({preventScroll:true});
+}
+$('bellView').setAttribute('aria-expanded','false');
+$('profileView').setAttribute('aria-haspopup','menu');$('profileView').setAttribute('aria-expanded','false');
+$('profileView').setAttribute('aria-label','Меню профілю');
+$('profileView').onclick=e=>{e.stopPropagation();closeNotifications();const m=$('accountMenu');m.hidden=!m.hidden;$('profileView').setAttribute('aria-expanded',String(!m.hidden))};
+$('accountProfile').onclick=()=>{closeAccountMenu();switchView('profile')};
+$('accountLogout').onclick=()=>{closeAccountMenu();$('edit').click()};
+document.addEventListener('click',e=>{if(!$('accountMenu').hidden&&!$('accountMenu').contains(e.target)&&!$('profileView').contains(e.target))closeAccountMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAccountMenu();closeNotifications()}});
+// Зберігаємо екран також перед оновленням / закриттям вкладки.
+window.addEventListener('pagehide',()=>{if(edit)setView(viewMode)});
+$('bellView').onclick=e=>{e.stopPropagation();if($('notificationPopover').hidden)openNotifications();else closeNotifications()};
+document.addEventListener('click',e=>{const pop=$('notificationPopover');if(!pop.hidden&&!pop.contains(e.target)&&!$('bellView').contains(e.target)&&!e.target.closest('[data-notification-trigger]'))closeNotifications()});
+
+let viewTransitionTimer=0,authTransitionTimer=0;
+function motionEnabled(){return !window.matchMedia('(prefers-reduced-motion: reduce)').matches}
+function switchView(next){
+  if(!edit)return;
+  next=next==='profile'?'profile':'home';
+  $('notificationPopover').hidden=true;closeAccountMenu();
+  if(viewMode===next)return;
+  clearTimeout(viewTransitionTimer);
+  const nodes=[$('list'),$('profileIntro')];
+  nodes.forEach(n=>n.classList.remove('motion-view-enter','motion-view-leave'));
+  const finish=()=>{
+    nodes.forEach(n=>n.classList.remove('motion-view-leave'));
+    setView(next);animList=true;render();
+    nodes.forEach(n=>n.classList.add('motion-view-enter'));
+    viewTransitionTimer=setTimeout(()=>nodes.forEach(n=>n.classList.remove('motion-view-enter')),380);
+  };
+  if(!motionEnabled()){finish();return}
+  nodes.forEach(n=>{if(!n.hidden)n.classList.add('motion-view-leave')});
+  viewTransitionTimer=setTimeout(finish,165);
+}
+function authEnter(){
+  clearTimeout(authTransitionTimer);
+  document.body.classList.remove('motion-leaving');
+  document.body.classList.add('motion-entering');
+  authTransitionTimer=setTimeout(()=>document.body.classList.remove('motion-entering'),650);
+}
+function render(){
+  document.body.classList.toggle('guest-mode',!edit);
+  document.body.classList.toggle('profile-mode',!!edit&&viewMode==='profile');
+  document.body.classList.toggle('alerts-mode',!!edit&&viewMode==='alerts');
+  const toolbar=document.querySelector('.tools');
+  // Не переносимо панель під час введення: переміщення DOM-вузла скидає фокус пошуку.
+  const toolbarAnchor=edit&&viewMode==='profile' ? $('profileIntro') : $('msg');
+  if(toolbar.previousElementSibling!==toolbarAnchor) toolbarAnchor.after(toolbar);
+  if(!edit){$('list').replaceChildren();$('profileIntro').replaceChildren();$('bellView').hidden=true;$('profileView').hidden=true;closeNotifications();return}
+  totals();
+  $('fold').hidden=!tasks;
+  $('edit').hidden=true;
+  $('edit').textContent=edit?'Вийти ('+memberNick(me||'')+')':'Увійти';
+  $('logb').hidden=!edit||viewMode!=='home';$('add').hidden=!edit||viewMode!=='home';
+  $('fold').hidden=!tasks||viewMode!=='home';
+  $('profileView').hidden=!edit;$('bellView').hidden=!edit;
+  $('accountMenuName').textContent=memberNick(me||'');if(!edit)closeAccountMenu();
+  $('profileView').classList.toggle('active',viewMode==='profile');
+  const overdue=assignments.filter(t=>t.owner===String(me)&&!isPublishedAssignment(t)&&t.state==='У роботі'&&new Date(t.due)<new Date());
+  const pending=assignments.filter(t=>t.owner===String(me)&&!isPublishedAssignment(t)&&t.state==='У роботі'&&new Date(t.due).getTime()-Date.now()<=3*86400000);$('bellCount').hidden=!(pending.length||taskReminders.some(r=>!r.readAt));
+  $('profileIntro').hidden=viewMode==='home'||!edit;
+  if(edit&&viewMode!=='home')renderProfileIntro(overdue);
+  const s=$('s').value,q=$('q').value.toLowerCase();
+  const cards=items.filter(x=>(viewMode!=='profile'||myTitles.includes(x.n))&&x.n.toLowerCase().includes(q))
+    .sort((a,b)=>s=='n'?a.n.localeCompare(b.n,'uk'):(pct(a.tr,a.t)-pct(b.tr,b.t))*(s=='d'?-1:1))
+    .map((x,idx)=>{
+      const a=el('article'),top=el('div',null,'top'),bb=el('div',null,'bar'),l=el('div',null,'links');
+      a.classList.toggle('guest-card',!edit);
+      a.style.setProperty('--i',Math.min(idx,12));
+      top.append(el('h2',x.n),el('span',pct(x.tr,x.t)+'%','pc'));
+      bar(bb,x.p,x.tr,x.t);
+      for(const [u,n] of [[x.u,'Оригінал'],[x.w,'Наш сайт']])if(u.startsWith('https://')){
+        const k=el('a',n);k.href=u;k.target='_blank';k.rel='noopener';l.append(k);
+      }
+      a.append(top,bb);
+      if(!edit)a.append(el('p',info(x),'info'));
+      a.append(l);
+      if(edit){
+      if(isAdmin()){const eb=el('button','✎ Редагувати тайтл','edit-title');eb.type='button';eb.onclick=()=>openTitleEditor(x);a.append(eb)}
+      a.append(stat(x));
+      if(isAdmin())a.append(schedBox(x));
+      a.append(nums(x));
+    }
+      if(viewMode==='profile'){a.append(myTasksPanel(x));return a}
+      const d=tasks&&todo(x);if(d)a.append(d);
+      if(edit){const footer=el('div',null,'my-title-footer'),added=myTitles.includes(x.n),button=el('button',added?'✓ У моїх тайтлах':'＋ До моїх тайтлів');button.type='button';button.className=added?'added':'';button.onclick=()=>act({action:'myTitle',operation:added?'remove':'add',name:x.n},added?'Тайтл прибрано з кабінету':'Тайтл додано до кабінету');footer.append(button);a.append(footer)}
+      return a;
+    });
+  const list=$('list');
+  list.classList.toggle('anim',animList);
+  list.replaceChildren(...cards);
+  if(animList){animList=false;setTimeout(()=>list.classList.remove('anim'),900)}
+  popKey=null;newKey=null;
+}
+$('q').oninput=$('s').onchange=()=>{animList=true;render()};
+$('fold').onclick=()=>{
+  const all=[...document.querySelectorAll('#list details')],open=!all.every(d=>d.open);
+  all.forEach(d=>d.open=open);
+  $('fold').textContent=open?'Згорнути всі завдання':'Розгорнути всі завдання';
+};
+
+let reminderKnownIds=null,reminderKnownUser=null,reminderToastTimer=0,reminderToastHideTimer=0;
+function hideReminderToast(){
+  clearTimeout(reminderToastTimer);clearTimeout(reminderToastHideTimer);
+  const node=$('reminderToast');node.classList.remove('visible');
+  reminderToastHideTimer=setTimeout(()=>{if(!node.classList.contains('visible'))node.hidden=true},460);
+}
+function showReminderToast(reminder){
+  const node=$('reminderToast');clearTimeout(reminderToastTimer);clearTimeout(reminderToastHideTimer);
+  node.classList.remove('visible');node.replaceChildren();node.hidden=false;
+  const symbol=el('span',null,'reminder-toast-icon');symbol.append(notificationIcon('bell'));
+  const body=el('span',null,'reminder-toast-body');
+  body.append(el('strong','Нове нагадування'),el('span',`${reminder.name} · Розділ ${reminder.chapter} · ${reminder.label||'Завдання'} · Дедлайн: ${formatDue(reminder.due)}`));
+  const close=el('button','×','reminder-toast-dismiss');close.type='button';close.setAttribute('aria-label','Закрити нагадування');
+  close.onclick=e=>{e.stopPropagation();hideReminderToast()};
+  const progress=el('span',null,'reminder-toast-progress');
+  node.append(symbol,body,close,progress);
+  node.onclick=e=>{if(e.target===close)return;e.stopPropagation();hideReminderToast();openNotifications('received')};
+  // Два кадри гарантують, що браузер встигне застосувати початковий стан.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!node.hidden)node.classList.add('visible')}));
+  reminderToastTimer=setTimeout(hideReminderToast,5000);
+}
+function detectNewReminders(next){
+  if(!me)return;
+  const user=String(me),ids=new Set(next.map(r=>String(r.id)));
+  if(reminderKnownUser!==user){reminderKnownUser=user;reminderKnownIds=null;hideReminderToast()}
+  if(reminderKnownIds!==null){
+    const fresh=next.filter(r=>!r.readAt&&!reminderKnownIds.has(String(r.id)));
+    if(fresh.length)showReminderToast(fresh[fresh.length-1]);
+  }
+  reminderKnownIds=ids;
+}
+function apply(r){
+  if(r.error)throw new Error(r.error);
+  monriRole=r.role||'';monriTeam=r.team||[];monriReports=r.reports||[];monriNames=r.memberNames||{};monriLinked=!!r.telegramLinked;
+  items=parseStats(r.stats);
+  monriTitleTags=r.titleTags||{};
+  tasks=pw&&r.tasks?parseTasks(r.tasks):null;
+  const nextReminders=Array.isArray(r.taskReminders)?r.taskReminders:[];
+  detectNewReminders(nextReminders);taskReminders=nextReminders;sentTaskReminders=Array.isArray(r.sentTaskReminders)?r.sentTaskReminders:[];assignments=Array.isArray(r.assignments)?r.assignments:[];myTitles=Array.isArray(r.myTitles)?r.myTitles:[];
+  if(!tasks)chaps=new Map();
+  if(edit&&!$('notificationPopover').hidden)renderNotifications();
+  if(typeof undoUserSelect!=='undefined'&&isAdmin())monriUndoUsers();
+  render();
+}
+function logout(){
+  monriRole="";monriTeam=[];monriReports=[];monriNames={};monriLinked=false;
+  hideReminderToast();reminderKnownIds=null;reminderKnownUser=null;adminNotificationTab="received";
+  closeAccountMenu();
+  clearTimeout(viewTransitionTimer);clearTimeout(authTransitionTimer);document.body.classList.remove('motion-leaving','motion-entering');
+  pw=null;me=null;edit=false;items=[];tasks=null;assignments=[];taskReminders=[];sentTaskReminders=[];myTitles=[];setView('home');chaps=new Map();
+  try{sessionStorage.removeItem('pw');sessionStorage.removeItem('u');sessionStorage.removeItem(VIEW_KEY)}catch(_){}
+  try{localStorage.removeItem(VIEW_KEY)}catch(_){}
+  render();
+}
+function send(b){
+  pending++;
+  const p=chain.then(()=>fetch(API_URL,{method:'POST',body:JSON.stringify({key:pw,...b})}).then(r=>r.json()));
+  chain=p.catch(()=>{});
+  return p.then(r=>{
+    if(r.error)throw new Error(r.error);
+    return r;
+  }).finally(()=>pending--);
+}
+let tt;
+function toast(t,bad){
+  const e=$('toast');e.textContent=t;e.className=bad?'bad show':'show';
+  clearTimeout(tt);tt=setTimeout(()=>e.className=bad?'bad':'',bad?7000:2500);
+}
+function act(b,ok){
+  $('msg').textContent='';
+  return send(b).then(r=>{if(r.stats)apply(r);if(ok)toast(ok)}).catch(e=>{
+    if(e.message==='Неправильний пароль')logout();
+    const m='Не збережено: '+(e.message||'помилка зв’язку');
+    $('msg').textContent=m;toast(m,true);load();
+  });
+}
+
+function toggle(x,n,i,val){
+  const k=x.n+'|'+n,v=[...(tasks.get(k)||[false,false,false,false])];
+  v[i]=val;tasks.set(k,v);popKey=k+'|'+i;render();
+  act({action:'task',name:x.n,chapter:n,kind:KINDS[i],value:val});
+}
+function stat(x){
+  const w=el('div',null,'nums stat');
+  for(const [f,k,L] of [['Статус у нас','st',ST],['Статус оригіналу','o',OR]]){
+    const lb=el('label',f),sl=el('select'),vals=[...L];
+    if(x[k]&&!vals.includes(x[k]))vals.push(x[k]);
+    if(!x[k])vals.unshift('');
+    for(const v of vals){const o=el('option',v||'—');o.value=v;sl.append(o)}
+    sl.value=x[k];
+    sl.onchange=()=>{x[k]=sl.value;reanchor(x);render();act({action:'status',name:x.n,field:f,value:sl.value},'Збережено').then(autoRun)};
+    lb.append(sl);w.append(lb);
+  }
+  return w;
+}
+function nums(x){
+  const w=el('div',null,'nums');
+  for(const [f,k] of [['Усього','t'],['Перекладено','tr'],['Викладено','p']]){
+    const lb=el('label',f),i=el('input');
+    i.type='number';i.min=0;i.step=1;i.value=x[k];
+    i.oninput=()=>{
+      const v=Number(i.value);
+      if(i.value===''||!Number.isInteger(v)||v<0)return;
+      x[k]=v;
+      const a=i.closest('article');
+      const infoBox=a.querySelector('.info');
+      if(infoBox)infoBox.textContent=info(x);
+      a.querySelector('.pc').textContent=pct(x.tr,x.t)+'%';
+      bar(a.querySelector('.bar'),x.p,x.tr,x.t);totals();
+    };
+    i.onchange=()=>{
+      const v=Number(i.value);
+      if(i.value===''||!Number.isInteger(v)||v<0){i.value=x[k];return}
+      x[k]=v;render();act({action:'num',name:x.n,field:f,value:v},'Збережено');
+    };
+    lb.append(i);w.append(lb);
+  }
+  return w;
+}
+
+async function load(first){
+  // Ніколи не запитуємо статистику без підтвердженої авторизації.
+  if(!pw||!me){edit=false;render();return}
+  try{
+    const r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({key:pw,action:'snapshot'})})).json();
+    if(r.error){if(r.error==='Неправильний пароль'){logout();$('guestError').textContent='Сесію завершено. Увійдіть знову.';return}throw new Error(r.error)}
+    edit=true;apply(r);
+    $('msg').textContent='';
+    if(tasks)autoRun();
+  }catch(e){$('msg').textContent='Не вдалося завантажити дані. Спробуйте оновити сторінку.';if(first){logout();$('guestError').textContent='Не вдалося перевірити вхід. Спробуйте ще раз.'}}
+}
+
+$('edit').onclick=()=>{
+  if(edit){if(!motionEnabled()){logout();return}document.body.classList.add('motion-leaving');clearTimeout(authTransitionTimer);authTransitionTimer=setTimeout(()=>{logout()},220);return}
+  if(pw&&me){edit=true;render()}else{$('pw').value='';$('perr').textContent='';$('dp').showModal()}
+};
+$('pc').onclick=()=>shut($('dp'));
+$('fp').onsubmit=async e=>{
+  e.preventDefault();pw=$('pw').value;$('perr').textContent='Перевіряю…';
+  const b=$('save');busy(b,true);
+  try{
+    const r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({key:pw,action:'check'})})).json();
+    if(r.error)throw new Error(r.error);
+    me=String(r.user);
+    try{sessionStorage.setItem('pw',pw);sessionStorage.setItem('u',me)}catch(_){}
+    // Спершу отримуємо актуальні дані, не показуючи порожню стару головну.
+    const snapshot=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({key:pw,action:'snapshot'})})).json();
+    if(snapshot.error)throw new Error(snapshot.error);
+    viewMode=savedView()==='profile'?'profile':'home';
+    shut($('dp'));
+    $('guestError').textContent='';
+    $('guestPassword').value='';
+    if(motionEnabled()){
+      document.body.classList.add('motion-leaving');
+      await new Promise(resolve=>setTimeout(resolve,220));
+    }
+    edit=true;
+    apply(snapshot);
+    authEnter();
+    if(tasks)autoRun();
+  }catch(err){pw=null;$('perr').textContent=err.message||'Помилка зв’язку';$('guestError').textContent=$('perr').textContent}
+  busy(b,false);$('guestSubmit').disabled=false;
+};
+$('guestForm').onsubmit=e=>{e.preventDefault();$('guestError').textContent='';$('pw').value=$('guestPassword').value;$('guestSubmit').disabled=true;$('fp').requestSubmit()};
+
+const MEMBER_NICKS=["Кроля", "Руся", "Маша", "Маргарита", "Христя", "Сінко", "Ліза", "Марта", "Аскорбінкі", "Надя", "Тася", "христя.", "Влада", "Соля", "Яна", "Валерія", "Вімун", "Пінгвін", "Ляля", "Ваня", "Таббі", "Лі"];
+const memberNick=id=>monriNames[String(id)]||(/^\d+$/.test(String(id))?(MEMBER_NICKS[Number(id)-1]||'Учасник №'+id):String(id));
+const undoUserSelect=$('undo-user');
+for(let i=1;i<=MEMBER_NICKS.length;i++){const o=document.createElement('option');o.value=String(i);o.textContent=memberNick(i);undoUserSelect.append(o)}
+undoUserSelect.insertAdjacentHTML('beforeend','<option value="Адмінікс">Адмінікс</option>');
+$('logb').onclick=()=>{$('lerr').textContent='';$('bulk-undo').hidden=!isAdmin();$('dl').showModal();showLog()};
+$('lc').onclick=()=>shut($('dl'));
+async function undoPeriodUI(hours){
+  if(!isAdmin())return;
+  const period=hours===1?'останню годину':'останню добу';
+  const target=undoUserSelect.value;
+  if(!confirm('Скасувати зміни за '+period+'?'))return;
+  const buttons=[$('undo-hour'),$('undo-day'),undoUserSelect];
+  buttons.forEach(b=>b.disabled=true);
+  $('lerr').textContent='Виконується відкат…';
+  try{
+    const r=await send({action:'undoPeriod',hours,target});
+    if(r.stats)apply(r);
+    if(r.error){$('lerr').textContent=r.error;toast(r.error,true)}
+    else{$('lerr').textContent='Відкочено змін: '+r.undone;toast('Відкочено змін: '+r.undone)}
+    await showLog();
+  }catch(e){$('lerr').textContent=e.message||'Помилка відкату'}
+  finally{buttons.forEach(b=>b.disabled=false)}
+}
+$('undo-hour').onclick=()=>undoPeriodUI(1);
+$('undo-day').onclick=()=>undoPeriodUI(24);
+function showLog(){
+  $('lg').textContent='Завантажую…';
+  send({action:'log'}).then(r=>{
+    const L=r.log||[];
+    if(!L.length){$('lg').textContent='Журнал порожній';return}
+    const tb=el('table'),hr=el('tr'),yn=v=>v==='TRUE'?'так':v==='FALSE'?'ні':v;
+    hr.append(...['Час','Хто','Що','Було → стало',''].map(k=>el('th',k)));tb.append(hr);
+    for(const [id,t,u,a,n,c,f,o,nw,done] of L){
+      const tr=el('tr');
+      const what=a=='Новий тайтл'?a+': '+n:a=='Розділ'?'Створено розділ №'+c+': '+n:a+': '+n+(c!==''&&a!=='Розділи'?', розд. '+c:'')+(f?', '+f:'');
+      const change=a=='Новий тайтл'||a=='Розділ'?'':a=='Розділи'?'додано розд. '+c+(String(c)!==String(nw)?'–'+nw:''):yn(o)+' → '+yn(nw);
+      tr.append(el('td',t),el('td',(u==='адмін'?'Адмінікс':memberNick(u))),el('td',what),el('td',change));
+      const d=el('td');
+      if(done){const b=el('button','Відкочено','undo-action is-done');b.type='button';b.disabled=true;d.append(b)}
+      else if(isAdmin()&&(a=='Завдання'||a=='Число'||a=='Статус'||a=='Розділ'||a=='Розділи'||a=='Новий тайтл'||a=='Редагування тайтлу')){
+        const b=el('button',a==='Розділ'||a==='Розділи'?'Відкотити створення':'Відкотити','undo-action');b.type='button';
+        b.onclick=()=>{
+          if((a==='Розділ'||a==='Розділи')&&!confirm('Відкотити створення розділу та видалити його із завдань?'))return;
+          b.disabled=true;
+          send({action:'undo',id}).then(x=>{if(x.stats)apply(x);showLog()})
+            .catch(e=>{$('lerr').textContent=e.message;b.disabled=false});
+        };
+        d.append(b);
+      }
+      tr.append(d);tb.append(tr);
+    }
+    $('lg').replaceChildren(tb);
+  }).catch(e=>{$('lg').textContent=e.message});
+}
+
+let editingTitle=null;
+let monriTitleTags={};
+function monriTagInput_(value){return String(value||'').trim().replace(/^#/,'').toLowerCase()}
+function monriValidTag_(value){return /^[\p{L}\p{N}_]{2,40}$/u.test(value)}
+function openTitleEditor(x){
+  if(!isAdmin())return;
+  editingTitle=x.n;
+  const f=$('fe');
+  f.elements.namedItem('n').value=x.n;
+  f.elements.namedItem('tag').value=monriTitleTags[x.n]||'';
+  f.elements.namedItem('u').value=x.u;
+  f.elements.namedItem('w').value=x.w;
+  f.elements.namedItem('sounds').checked=x.sounds;
+  $('eerr').textContent='';
+  $('de').showModal();
+}
+$('ec').onclick=()=>shut($('de'));
+$('fe').onsubmit=async e=>{
+  e.preventDefault();
+  if(!isAdmin()||!editingTitle)return;
+  const f=$('fe'),n=f.elements.namedItem('n').value.trim(),u=f.elements.namedItem('u').value.trim(),w=f.elements.namedItem('w').value.trim();
+  if(!n){$('eerr').textContent='Введи назву';return}
+  const tag=monriTagInput_(f.elements.namedItem('tag').value);
+  if(!monriValidTag_(tag)){$('eerr').textContent='Мінітег: 2–40 літер, цифр або підкреслень, без пробілів';return}
+  if(items.some(x=>x.n!==editingTitle&&x.n.toLowerCase()===n.toLowerCase())){$('eerr').textContent='Такий тайтл уже існує';return}
+  if([u,w].some(v=>v&&!v.startsWith('https://'))){$('eerr').textContent='Посилання мають починатися з https://';return}
+  const b=$('es');b.disabled=true;
+  try{
+    const r=await send({action:'editTitle',name:editingTitle,newName:n,tag,u,w,sounds:f.elements.namedItem('sounds').checked});
+    if(!r.stats)throw new Error('API не повернув оновлену статистику');
+    const saved=parseStats(r.stats).find(x=>x.n===n);
+    if(!saved||saved.sounds!==f.elements.namedItem('sounds').checked){
+      const headers=Array.isArray(r.stats)&&Array.isArray(r.stats[0])?r.stats[0]:[];
+      const soundCols=headers.map((h,i)=>String(h).trim()==='Звуки'?i:-1).filter(i=>i>=0);
+      const nameCol=headers.indexOf('Назва');
+      const row=Array.isArray(r.stats)?r.stats.slice(1).find(a=>String(a[nameCol]??'').trim()===n):null;
+      const raw=row&&soundCols.length?row[soundCols[0]]:'відсутнє';
+      const expected=f.elements.namedItem('sounds').checked?'TRUE':'FALSE';
+      const detail='Версія API: '+String(r.ver??'невідома')+'; колонок «Звуки»: '+soundCols.length+'; повернуто: '+String(raw)+'; очікувалося: '+expected+'.';
+      throw new Error('Налаштування «Звуки» не підтверджено. '+detail);
+    }
+    apply(r);
+    if(n!==editingTitle&&SCH[editingTitle]){SCH[n]=SCH[editingTitle];delete SCH[editingTitle];saveSch()}
+    editingTitle=null;shut($('de'));toast('Тайтл оновлено');
+  }catch(err){$('eerr').textContent=err.message||'Не вдалося зберегти';await load()}
+  finally{b.disabled=false}
+};
+
+$('add').onclick=()=>{$('fn').reset();$('err').textContent='';$('dn').showModal()};
+$('nc').onclick=()=>shut($('dn'));
+$('fn').onsubmit=e=>{
+  e.preventDefault();
+  const f=new FormData($('fn')),g=k=>String(f.get(k)||'').trim(),n=g('n'),tag=monriTagInput_(g('tag')),t=+g('t'),tr=+g('tr'),p=+g('p');
+  if(!monriValidTag_(tag))return $('err').textContent='Мінітег: 2–40 літер, цифр або підкреслень, без пробілів';
+  if(items.some(x=>x.n.toLowerCase()==n.toLowerCase()))return $('err').textContent='Такий тайтл уже є';
+  if(![t,tr,p].every(v=>Number.isInteger(v)&&v>=0))return $('err').textContent='Числа мають бути цілими, не менше 0';
+  if(tr>t||p>tr)return $('err').textContent='Має бути: викладено ≤ перекладено ≤ усього';
+  for(const k of ['u','w'])if(g(k)&&!g(k).startsWith('https://'))return $('err').textContent='Посилання мають починатися з https://';
+  shut($('dn'));
+  act({action:'title',name:n,tag,st:g('st'),o:g('o'),t,tr,p,u:g('u'),w:g('w'),sounds:f.get('sounds')==='on'},'Тайтл додано');
+};
+
+load(true);
+setInterval(()=>{
+  if(API_URL&&!pending&&!document.querySelector('dialog[open]')&&document.activeElement.tagName!=='INPUT')load();
+},15000);
+
+function monriBtn(label,work,disabled=false){
+  const button=el('button',label,'admin-task-entry-button');button.type='button';button.disabled=disabled;
+  button.addEventListener('click',async()=>{
+    button.disabled=true;
+    try{await work();}catch(e){toast(e.message||'Не вдалося виконати дію',true);}
+    finally{button.disabled=disabled;}
+  });
+  return button;
+}
+function monriUndoUsers(){
+  const selected=undoUserSelect.value;
+  for(const existing of [...undoUserSelect.querySelectorAll('[data-monri-user]')])existing.remove();
+  for(const a of monriTeam){
+    if([...undoUserSelect.options].some(o=>o.value===a.id)) continue;
+    const o=el('option',a.nick);o.value=a.id;o.dataset.monriUser='1';undoUserSelect.append(o);
+  }
+  if([...undoUserSelect.options].some(o=>o.value===selected))undoUserSelect.value=selected;
+}
+function monriDialog(id,title){
+  let d=$(id);
+  if(!d){
+    d=el('dialog');d.id=id;
+    if(id!=='monriTeamDialog')Object.assign(d.style,{maxWidth:'min(94vw,560px)',maxHeight:'85dvh',overflow:'auto'});
+    d.addEventListener('click',e=>{if(e.target===d)d.close()});
+    document.body.append(d);
+  }
+  const box=el('div');box.style.display='grid';box.style.gap='10px';
+  box.append(el('h3',title));d.replaceChildren(box);
+  if(!d.open)d.showModal();
+  return {d,box};
+}
+function monriShowSecret(title,note,value,openLink=false){
+  const {d,box}=monriDialog('monriSecret',title);
+  box.append(el('p',note));
+  const result=el('input');result.autocomplete='off';result.readOnly=true;result.value=value;result.style.width='100%';
+  box.append(result);
+  if(openLink){
+    const link=el('a','Відкрити Telegram');link.href=value;link.target='_blank';link.rel='noopener noreferrer';
+    box.append(link);
+  }
+  box.append(monriBtn('Копіювати',async()=>{
+    if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);toast('Скопійовано');}
+    else{result.focus();result.select();}
+  }),monriBtn('Готово',()=>d.close()));
+  d.addEventListener('close',()=>{result.value='';box.replaceChildren();if($('monriTeamDialog')?.open)$('monriTeamDialog').focus();},{once:true});
+}
+async function monriOpenLink(){
+  const r=await send({action:'monriLink'});
+  if(r.linked){await load();return;}
+  if(!/^https:\/\/t\.me\/[A-Za-z0-9_]+\?start=[a-f0-9]+$/.test(r.url||''))throw Error('Не вдалося створити посилання');
+  monriShowSecret('Прив’язати Telegram','Відкрий посилання в Telegram і натисни «Старт». Посилання одноразове й діє 10 хвилин.',r.url,true);
+}
+async function monriTeamAction(payload){
+  const r=await send({action:'monriTeam',...payload});
+  if(r.stats)apply(r);
+  monriRenderTeam();
+}
+async function monriOpenTeam(){await load();if(isAdmin())monriRenderTeam();}
+function monriRenderTeam(){
+  if(!isAdmin())return;
+  const {d,box}=monriDialog('monriTeamDialog','Команда і запити');
+  box.classList.add('monri-admin-shell');
+  const grid=el('div',null,'monri-admin-grid'), members=el('section',null,'monri-admin-panel'), requests=el('section',null,'monri-admin-panel');
+  const nick=el('input');nick.placeholder='Нік нової учасниці';nick.maxLength=42;nick.setAttribute('aria-label','Нік нової учасниці');
+  const form=el('form',null,'monri-admin-add');
+  const add=monriBtn('Додати учасницю',()=>{if(!nick.value.trim())throw Error('Введи нік');monriManagedPasswordUI({nick:nick.value.trim()});});
+  form.onsubmit=e=>{e.preventDefault();add.click()};
+  form.append(nick,add);
+  members.append(el('h4','Учасниці · '+monriTeam.length),form);
+  const roster=el('div',null,'monri-admin-roster');
+  for(const a of monriTeam){
+    const row=el('article',null,'monri-admin-row'), title=el('div',null,'monri-admin-identity'), controls=el('div',null,'monri-admin-controls');
+    title.append(el('strong',a.nick),el('small',(a.role==='admin'?'адміністраторка · ':'')+(a.active?'активна':'без доступу')+(a.linked?' · Telegram':'')));
+    if(a.passwordAvailable)controls.append(monriBtn('Показати пароль',()=>monriRevealPassword(a)));
+    if(a.role==='member')controls.append(monriBtn(a.active?'Змінити пароль':'Повернути доступ',()=>monriManagedPasswordUI(a)));
+    if(a.role==='member'&&a.active)controls.append(monriBtn('Вимкнути доступ',()=>monriDisableConfirm(a)));
+    row.append(title,controls);roster.append(row);
+  }
+  members.append(roster);
+  requests.append(el('h4','Запити на підтвердження · '+monriReports.length));
+  const queue=el('div',null,'monri-admin-roster');
+  if(!monriReports.length)queue.append(el('p','Нових запитів немає.','profile-note'));
+  for(const report of monriReports){
+    const row=el('article',null,'monri-admin-row monri-admin-request'), title=el('div',null,'monri-admin-identity'), controls=el('div',null,'monri-admin-controls');
+    title.append(el('strong',report.name+' · розділ '+report.chapter),el('small',report.nick+' · '+report.kind));
+    for(const [text,approve] of [['Підтвердити',true],['Відхилити',false]])controls.append(monriBtn(text,async()=>{
+      const r=await send({action:'monriResolve',id:report.id,approve});
+      if(r.stats)apply(r);monriRenderTeam();toast(approve?'Зараховано':'Відхилено');
+    }));
+    row.append(title,controls);queue.append(row);
+  }
+  requests.append(queue);
+  const actions=el('div',null,'monri-admin-controls monri-admin-footer');
+  actions.append(monriBtn('Оновити список',async()=>{await load();if(isAdmin())monriRenderTeam();else d.close();}),monriBtn('Закрити',()=>d.close()));
+  grid.append(members,requests);box.append(grid,actions);
+}
+function monriDisableConfirm(a){
+  const {d,box}=monriDialog('monriDisable', 'Вимкнути доступ: '+a.nick+'?');
+  const total=assignments.filter(t=>t.owner===a.id&&t.state==='У роботі'&&t.kind!=='Власне').length;
+  box.append(el('p','Доступ до змін на сайті й через бота зникне одразу. Виконане лишиться в історії. Активних спільних завдань: '+total+'.'));
+  if(total)box.append(monriBtn('Вимкнути й звільнити завдання',async()=>{await monriTeamAction({operation:'remove',id:a.id,release:true});d.close();}));
+  box.append(monriBtn(total?'Вимкнути, лишити завдання':'Вимкнути доступ',async()=>{await monriTeamAction({operation:'remove',id:a.id,release:false});d.close();}),
+    monriBtn('Назад',()=>d.close()));
+}
+function monriPasswordFields(box,label){
+  const add=(name,autocomplete)=>{
+    const line=el('label',name), input=el('input');input.type='password';
+    input.autocomplete=autocomplete;input.minLength=8;input.maxLength=160;
+    input.setAttribute('aria-label',name);input.style.width='100%';
+    line.append(input);box.append(line);return input;
+  };
+  const password=add(label,'new-password'), again=add('Повтори пароль','new-password');
+  return {
+    value(){
+      if(password.value.length<8)throw Error('Пароль має містити щонайменше 8 символів');
+      if(password.value!==password.value.trim())throw Error('Прибери пробіли на початку або в кінці пароля');
+      if(password.value!==again.value)throw Error('Паролі не збігаються');
+      return password.value;
+    },
+    clear(){password.value='';again.value='';}
+  };
+}
+async function monriRequirePasswordVersion(key){
+  const r=await send({action:'check',key});
+  // unauthenticated release check is handled separately before redeem; check requires authorization.
+  if(Number(r.ver)<15||!r.ver)throw Error('Спочатку онови розгортання Apps Script до версії з вибором пароля');
+}
+function monriPasswordUI(){
+  if(!edit||!pw||!isAdmin())return;
+  const {d,box}=monriDialog('monriPassword','Змінити пароль');
+  box.append(el('p','Пароль зміниться лише для твого акаунта. Тайтли, завдання та Telegram-прив’язка залишаться.'));
+  const fields=monriPasswordFields(box,'Новий пароль');
+  d.addEventListener('close',()=>fields.clear(),{once:true});
+  box.append(monriBtn('Зберегти пароль',async()=>{
+    const password=fields.value();
+    await monriRequirePasswordVersion(pw);
+    if(document.querySelector('dialog[open]')!==d&&!d.open)return;
+    const r=await send({action:'monriPassword',password});
+    if(!r.changed)throw Error('Сервер не підтвердив зміну пароля');
+    pw=password;
+    try{sessionStorage.setItem('pw',pw)}catch(_){}
+    fields.clear();d.close();toast('Пароль змінено');
+  }),monriBtn('Скасувати',()=>d.close()));
+}
+async function monriRevealPassword(a){
+  const r=await send({action:'monriReveal',id:a.id});
+  if(typeof r.password!=='string')throw Error('Сервер не повернув пароль');
+  monriShowSecret('Пароль · '+a.nick,'Не пересилай пароль у групу. Перегляд записано в журналі.',r.password);
+}
+function monriManagedPasswordUI(a){
+  if(!isAdmin())return;
+  const {d,box}=monriDialog('monriManagedPassword',a.id?'Пароль · '+a.nick:'Додати · '+a.nick);
+  const fields=monriPasswordFields(box,'Пароль для входу');
+  d.addEventListener('close',()=>fields.clear(),{once:true});
+  box.append(monriBtn('Зберегти',async()=>{
+    const password=fields.value();
+    await monriTeamAction(a.id?{operation:'setPassword',id:a.id,password}:{operation:'add',nick:a.nick,password});
+    d.close();toast('Збережено');
+  }),monriBtn('Скасувати',()=>d.close()));
+}
+</script>
+</body>
+</html>
