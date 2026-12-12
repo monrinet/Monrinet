@@ -1184,7 +1184,21 @@ $('fp').onsubmit=async e=>{
     if(r.error)throw new Error(r.error);
     me=String(r.user);
     try{sessionStorage.setItem('pw',pw);sessionStorage.setItem('u',me)}catch(_){}
-    edit=true;viewMode=savedView()==='profile'?'profile':'home';shut($('dp'));$('guestError').textContent='';$('guestPassword').value='';render();authEnter();load();
+    // Спершу отримуємо актуальні дані, не показуючи порожню стару головну.
+    const snapshot=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({key:pw,action:'snapshot'})})).json();
+    if(snapshot.error)throw new Error(snapshot.error);
+    viewMode=savedView()==='profile'?'profile':'home';
+    shut($('dp'));
+    $('guestError').textContent='';
+    $('guestPassword').value='';
+    if(motionEnabled()){
+      document.body.classList.add('motion-leaving');
+      await new Promise(resolve=>setTimeout(resolve,220));
+    }
+    edit=true;
+    apply(snapshot);
+    authEnter();
+    if(tasks)autoRun();
   }catch(err){pw=null;$('perr').textContent=err.message||'Помилка зв’язку';$('guestError').textContent=$('perr').textContent}
   busy(b,false);$('guestSubmit').disabled=false;
 };
