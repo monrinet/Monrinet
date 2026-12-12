@@ -378,6 +378,10 @@ button.clock-inprogress:hover{background:#ffcb54!important;transform:translateY(
   .profile-summary>div{min-width:0;padding:9px 3px}
 }
 
+/* Сповіщення та профіль: взаємовиключні меню, однакова плавна поява */
+.notification-popover:not([hidden]){animation:notificationDrop .22s cubic-bezier(.2,.8,.2,1) both;transform-origin:top right}
+@keyframes notificationDrop{from{opacity:0;transform:translateY(-9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.notification-popover:not([hidden]){animation:none!important}}
 /* Закритий гостьовий екран: адаптивний, без завантаження статистики */
 body.guest-mode main{min-height:100svh;display:flex;flex-direction:column;max-width:100%;padding:clamp(16px,3vw,34px)}
 body.guest-mode .page-head{width:min(100%,1200px);margin:0 auto}
@@ -1023,6 +1027,7 @@ $('brandHome').onclick=()=>switchView('home');
 $('brandHome').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('brandHome').click()}};
 let profileStatsOpen=false;
 function closeAccountMenu(){const m=$('accountMenu');m.hidden=true;$('profileView').setAttribute('aria-expanded','false')}
+$('bellView').setAttribute('aria-expanded','false');
 $('profileView').setAttribute('aria-haspopup','menu');$('profileView').setAttribute('aria-expanded','false');
 $('profileView').setAttribute('aria-label','Меню профілю');
 $('profileView').onclick=e=>{e.stopPropagation();$('notificationPopover').hidden=true;const m=$('accountMenu');m.hidden=!m.hidden;$('profileView').setAttribute('aria-expanded',String(!m.hidden))};
@@ -1032,7 +1037,7 @@ document.addEventListener('click',e=>{if(!$('accountMenu').hidden&&!$('accountMe
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAccountMenu()});
 // Зберігаємо екран також перед оновленням / закриттям вкладки.
 window.addEventListener('pagehide',()=>{if(edit)setView(viewMode)});
-$('bellView').onclick=e=>{e.stopPropagation();const pop=$('notificationPopover');pop.hidden=!pop.hidden;if(!pop.hidden)renderNotifications()};
+$('bellView').onclick=e=>{e.stopPropagation();closeAccountMenu();const pop=$('notificationPopover');pop.hidden=!pop.hidden;if(!pop.hidden)renderNotifications();$('bellView').setAttribute('aria-expanded',String(!pop.hidden))};
 document.addEventListener('click',e=>{const pop=$('notificationPopover');if(!pop.hidden&&!pop.contains(e.target)&&!$('bellView').contains(e.target))pop.hidden=true});
 
 let viewTransitionTimer=0,authTransitionTimer=0;
@@ -1066,8 +1071,9 @@ function render(){
   document.body.classList.toggle('profile-mode',!!edit&&viewMode==='profile');
   document.body.classList.toggle('alerts-mode',!!edit&&viewMode==='alerts');
   const toolbar=document.querySelector('.tools');
-  if(edit&&viewMode==='profile')$('profileIntro').after(toolbar);
-  else $('msg').after(toolbar);
+  // Не переносимо панель під час введення: переміщення DOM-вузла скидає фокус пошуку.
+  const toolbarAnchor=edit&&viewMode==='profile' ? $('profileIntro') : $('msg');
+  if(toolbar.previousElementSibling!==toolbarAnchor) toolbarAnchor.after(toolbar);
   if(!edit){$('list').replaceChildren();$('profileIntro').replaceChildren();$('notificationPopover').hidden=true;return}
   totals();
   $('fold').hidden=!tasks;
