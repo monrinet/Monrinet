@@ -404,6 +404,26 @@ body.guest-mode #guestScreen{display:flex;flex:1;align-items:center;justify-cont
 .guest-footer{font-size:.8rem;margin:18px 0 0;opacity:.65}
 @media(max-width:480px){body.guest-mode main{padding:16px 14px 22px}body.guest-mode #guestScreen{padding:30px 0}.guest-login-card{border-radius:19px;padding:23px 18px}.guest-subtitle{margin-bottom:20px}}
 @media(max-height:650px){body.guest-mode #guestScreen{padding:20px 0}.guest-wrap h2{margin-bottom:6px}.guest-subtitle{margin-bottom:15px}.guest-login-card{padding:18px}}
+
+/* Плавні переходи між екранами та станами інтерфейсу */
+@keyframes screenEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes screenLeave{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-9px)}}
+@keyframes guestCardEnter{from{opacity:0;transform:translateY(18px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes subtleReveal{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+body.guest-mode:not(.motion-leaving) .guest-wrap{animation:guestCardEnter .46s var(--ease) both}
+body.motion-leaving .guest-wrap{animation:screenLeave .22s ease-in both;pointer-events:none}
+body.motion-leaving:not(.guest-mode) main>:not(.page-head):not(#guestScreen){animation:screenLeave .22s ease-in both;pointer-events:none}
+body.motion-entering:not(.guest-mode) main>:not(.page-head):not(#guestScreen){animation:screenEnter .36s var(--ease) both}
+body.motion-entering:not(.guest-mode) #list article{animation:subtleReveal .38s var(--ease) both;animation-delay:calc(var(--i,0)*24ms)}
+#profileIntro.motion-view-enter,#list.motion-view-enter{animation:screenEnter .32s var(--ease) both}
+#profileIntro.motion-view-leave,#list.motion-view-leave{animation:screenLeave .16s ease-in both;pointer-events:none}
+#profileView.active{background:color-mix(in srgb,var(--plum) 17%,var(--card));border-color:var(--plum)}
+#profileView svg,#bellView svg{transition:transform .28s var(--ease)}
+#profileView.active svg{transform:scale(1.09)}
+#guestSubmit:not(:disabled):hover{box-shadow:0 6px 22px color-mix(in srgb,var(--plum) 38%,transparent)}
+#guestPassword:focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--plum) 16%,transparent)}
+#guestError:not(:empty){animation:subtleReveal .2s ease-out both}
+@media(prefers-reduced-motion:reduce){body.guest-mode .guest-wrap,body.motion-leaving .guest-wrap,body.motion-leaving:not(.guest-mode) main>:not(.page-head):not(#guestScreen),body.motion-entering:not(.guest-mode) main>:not(.page-head):not(#guestScreen),body.motion-entering:not(.guest-mode) #list article,#profileIntro.motion-view-enter,#list.motion-view-enter,#profileIntro.motion-view-leave,#list.motion-view-leave{animation:none!important}}
 </style>
 </head>
 <body class="guest-mode">
@@ -971,14 +991,40 @@ function renderNotifications(){
   if(!list.length)pop.append(el('p','Нових сповіщень немає.','profile-note'));
   for(const t of list){const line=el('div',null,'notification-item');line.append(el('strong',t.label+' · розділ '+t.chapter),el('p',t.name+' · '+(new Date(t.due)<new Date()?'Прострочено':'Дедлайн: '+formatDue(t.due))));pop.append(line)}
 }
-$('brandHome').onclick=()=>{setView('home');$('notificationPopover').hidden=true;render()};
+$('brandHome').onclick=()=>switchView('home');
 $('brandHome').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('brandHome').click()}};
-$('profileView').onclick=()=>{setView('profile');$('notificationPopover').hidden=true;render()};
+$('profileView').onclick=()=>switchView('profile');
 // Зберігаємо екран також перед оновленням / закриттям вкладки.
 window.addEventListener('pagehide',()=>{if(edit)setView(viewMode)});
 $('bellView').onclick=e=>{e.stopPropagation();const pop=$('notificationPopover');pop.hidden=!pop.hidden;if(!pop.hidden)renderNotifications()};
 document.addEventListener('click',e=>{const pop=$('notificationPopover');if(!pop.hidden&&!pop.contains(e.target)&&!$('bellView').contains(e.target))pop.hidden=true});
 
+let viewTransitionTimer=0,authTransitionTimer=0;
+function motionEnabled(){return !window.matchMedia('(prefers-reduced-motion: reduce)').matches}
+function switchView(next){
+  if(!edit)return;
+  next=next==='profile'?'profile':'home';
+  $('notificationPopover').hidden=true;
+  if(viewMode===next)return;
+  clearTimeout(viewTransitionTimer);
+  const nodes=[$('list'),$('profileIntro')];
+  nodes.forEach(n=>n.classList.remove('motion-view-enter','motion-view-leave'));
+  const finish=()=>{
+    nodes.forEach(n=>n.classList.remove('motion-view-leave'));
+    setView(next);animList=true;render();
+    nodes.forEach(n=>n.classList.add('motion-view-enter'));
+    viewTransitionTimer=setTimeout(()=>nodes.forEach(n=>n.classList.remove('motion-view-enter')),380);
+  };
+  if(!motionEnabled()){finish();return}
+  nodes.forEach(n=>{if(!n.hidden)n.classList.add('motion-view-leave')});
+  viewTransitionTimer=setTimeout(finish,165);
+}
+function authEnter(){
+  clearTimeout(authTransitionTimer);
+  document.body.classList.remove('motion-leaving');
+  document.body.classList.add('motion-entering');
+  authTransitionTimer=setTimeout(()=>document.body.classList.remove('motion-entering'),650);
+}
 function render(){
   document.body.classList.toggle('guest-mode',!edit);
   if(!edit){$('list').replaceChildren();$('profileIntro').replaceChildren();$('notificationPopover').hidden=true;return}
@@ -1041,6 +1087,7 @@ function apply(r){
   render();
 }
 function logout(){
+  clearTimeout(viewTransitionTimer);clearTimeout(authTransitionTimer);document.body.classList.remove('motion-leaving','motion-entering');
   pw=null;me=null;edit=false;items=[];tasks=null;assignments=[];myTitles=[];setView('home');chaps=new Map();
   try{sessionStorage.removeItem('pw');sessionStorage.removeItem('u');sessionStorage.removeItem(VIEW_KEY)}catch(_){}
   try{localStorage.removeItem(VIEW_KEY)}catch(_){}
@@ -1125,7 +1172,7 @@ async function load(first){
 }
 
 $('edit').onclick=()=>{
-  if(edit){logout();return}
+  if(edit){if(!motionEnabled()){logout();return}document.body.classList.add('motion-leaving');clearTimeout(authTransitionTimer);authTransitionTimer=setTimeout(()=>{logout()},220);return}
   if(pw&&me){edit=true;render()}else{$('pw').value='';$('perr').textContent='';$('dp').showModal()}
 };
 $('pc').onclick=()=>shut($('dp'));
@@ -1137,7 +1184,7 @@ $('fp').onsubmit=async e=>{
     if(r.error)throw new Error(r.error);
     me=String(r.user);
     try{sessionStorage.setItem('pw',pw);sessionStorage.setItem('u',me)}catch(_){}
-    edit=true;viewMode=savedView()==='profile'?'profile':'home';shut($('dp'));$('guestError').textContent='';$('guestPassword').value='';render();load();
+    edit=true;viewMode=savedView()==='profile'?'profile':'home';shut($('dp'));$('guestError').textContent='';$('guestPassword').value='';render();authEnter();load();
   }catch(err){pw=null;$('perr').textContent=err.message||'Помилка зв’язку';$('guestError').textContent=$('perr').textContent}
   busy(b,false);$('guestSubmit').disabled=false;
 };
