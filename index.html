@@ -424,11 +424,14 @@ body.motion-entering:not(.guest-mode) #list article{animation:subtleReveal .38s 
 #guestPassword:focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--plum) 16%,transparent)}
 #guestError:not(:empty){animation:subtleReveal .2s ease-out both}
 @media(prefers-reduced-motion:reduce){body.guest-mode .guest-wrap,body.motion-leaving .guest-wrap,body.motion-leaving:not(.guest-mode) main>:not(.page-head):not(#guestScreen),body.motion-entering:not(.guest-mode) main>:not(.page-head):not(#guestScreen),body.motion-entering:not(.guest-mode) #list article,#profileIntro.motion-view-enter,#list.motion-view-enter,#profileIntro.motion-view-leave,#list.motion-view-leave{animation:none!important}}
+
+/* Меню акаунту і компактна статистика кабінету */
+.page-head{position:relative}.account-menu{position:absolute;z-index:150;right:0;top:calc(100% + 10px);width:min(270px,calc(100vw - 28px));padding:10px;background:var(--card,#382832);border:1px solid #9995;border-radius:14px;box-shadow:0 16px 40px #0005;transform-origin:top right;animation:accountDrop .19s ease-out both}.account-menu[hidden]{display:none!important}.account-menu-name{padding:10px 12px;border-bottom:1px solid #9994;margin-bottom:5px;font-weight:700;overflow-wrap:anywhere}.account-menu button{display:block;width:100%;padding:12px;text-align:left;background:transparent;color:inherit;border:0;border-radius:9px;cursor:pointer;font:inherit}.account-menu button:hover,.account-menu button:focus-visible{background:#9982a326}.account-menu #accountLogout{color:#e78b9d}.profile-stats-disclosure{margin:12px 0}.profile-stats-disclosure>summary{cursor:pointer;list-style:none;padding:12px 15px;border:1px solid #9995;border-radius:12px;background:var(--card,#382832);font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:12px}.profile-stats-disclosure>summary::-webkit-details-marker{display:none}.profile-stats-disclosure>summary:after{content:'⌄';transition:transform .2s}.profile-stats-disclosure[open]>summary:after{transform:rotate(180deg)}.profile-stats-disclosure .profile-summary{margin:12px 0 0}.profile-stats-disclosure[open] .profile-summary{animation:accountDrop .22s ease-out both}@keyframes accountDrop{from{opacity:0;transform:translateY(-7px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}@media(max-width:640px){.account-menu{right:0;top:calc(100% + 7px)}.profile-stats-disclosure .profile-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.profile-stats-disclosure .profile-summary>div{padding:12px;text-align:left}.profile-stats-disclosure .profile-summary span{font-size:.8rem}}@media(prefers-reduced-motion:reduce){.account-menu,.profile-stats-disclosure[open] .profile-summary{animation:none}}
 </style>
 </head>
 <body class="guest-mode">
 <main>
-  <div class="page-head"><h1 id="brandHome" role="button" tabindex="0">Статистика розділів</h1><div class="head-actions"><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Перемкнути тему"></button><button id="bellView" class="theme-toggle header-round" type="button" aria-label="Сповіщення" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="bellCount" class="bell-dot" hidden></span></button><button id="profileView" class="theme-toggle header-round" type="button" aria-label="Особистий кабінет" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg></button></div></div>
+  <div class="page-head"><h1 id="brandHome" role="button" tabindex="0">Статистика розділів</h1><div class="head-actions"><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Перемкнути тему"></button><button id="bellView" class="theme-toggle header-round" type="button" aria-label="Сповіщення" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="bellCount" class="bell-dot" hidden></span></button><button id="profileView" class="theme-toggle header-round" type="button" aria-label="Особистий кабінет" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg></button><div id="accountMenu" class="account-menu" hidden><div class="account-menu-name" id="accountMenuName"></div><button type="button" id="accountProfile">♙ Особистий кабінет</button><button type="button" id="accountLogout">↪ Вийти</button></div></div></div>
   <section id="guestScreen" aria-label="Вхід для команди">
   <div class="guest-wrap">
     <div class="guest-eyebrow">Командний простір</div>
@@ -901,7 +904,7 @@ function renderProfileIntro(overdue){
   const own=assignments.filter(t=>t.owner===String(me));
   const activeOwn=own.filter(t=>!isPublishedAssignment(t));
   const counts=[['Усього виконано',own.filter(t=>t.state==='Виконано').length],['За тиждень',own.filter(t=>t.completed&&new Date(t.completed)>=week).length],['За місяць',own.filter(t=>t.completed&&new Date(t.completed)>=month).length],['У роботі',activeOwn.filter(t=>t.state==='У роботі').length],['Мої тайтли',myTitles.length]];
-  const grid=el('div',null,'profile-summary');for(const [label,num] of counts){const box=el('div');box.append(el('strong',String(num)),el('span',label));grid.append(box)}root.append(grid);
+  const disclosure=el('details',null,'profile-stats-disclosure');disclosure.open=profileStatsOpen;disclosure.ontoggle=()=>{profileStatsOpen=disclosure.open};disclosure.append(el('summary','Моя статистика'));const grid=el('div',null,'profile-summary');for(const [label,num] of counts){const box=el('div');box.append(el('strong',String(num)),el('span',label));grid.append(box)}disclosure.append(grid);root.append(disclosure);
   root.append(el('p','Тут відображаються лише тайтли, які ви додали до свого кабінету.','profile-note'));
 }
 function myTasksPanel(x){
@@ -993,7 +996,15 @@ function renderNotifications(){
 }
 $('brandHome').onclick=()=>switchView('home');
 $('brandHome').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('brandHome').click()}};
-$('profileView').onclick=()=>switchView('profile');
+let profileStatsOpen=false;
+function closeAccountMenu(){const m=$('accountMenu');m.hidden=true;$('profileView').setAttribute('aria-expanded','false')}
+$('profileView').setAttribute('aria-haspopup','menu');$('profileView').setAttribute('aria-expanded','false');
+$('profileView').setAttribute('aria-label','Меню профілю');
+$('profileView').onclick=e=>{e.stopPropagation();$('notificationPopover').hidden=true;const m=$('accountMenu');m.hidden=!m.hidden;$('profileView').setAttribute('aria-expanded',String(!m.hidden))};
+$('accountProfile').onclick=()=>{closeAccountMenu();switchView('profile')};
+$('accountLogout').onclick=()=>{closeAccountMenu();$('edit').click()};
+document.addEventListener('click',e=>{if(!$('accountMenu').hidden&&!$('accountMenu').contains(e.target)&&!$('profileView').contains(e.target))closeAccountMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAccountMenu()});
 // Зберігаємо екран також перед оновленням / закриттям вкладки.
 window.addEventListener('pagehide',()=>{if(edit)setView(viewMode)});
 $('bellView').onclick=e=>{e.stopPropagation();const pop=$('notificationPopover');pop.hidden=!pop.hidden;if(!pop.hidden)renderNotifications()};
@@ -1004,7 +1015,7 @@ function motionEnabled(){return !window.matchMedia('(prefers-reduced-motion: red
 function switchView(next){
   if(!edit)return;
   next=next==='profile'?'profile':'home';
-  $('notificationPopover').hidden=true;
+  $('notificationPopover').hidden=true;closeAccountMenu();
   if(viewMode===next)return;
   clearTimeout(viewTransitionTimer);
   const nodes=[$('list'),$('profileIntro')];
@@ -1030,10 +1041,11 @@ function render(){
   if(!edit){$('list').replaceChildren();$('profileIntro').replaceChildren();$('notificationPopover').hidden=true;return}
   totals();
   $('fold').hidden=!tasks;
-  $('edit').hidden=!API_URL;
+  $('edit').hidden=true;
   $('edit').textContent=edit?'Вийти ('+memberNick(me||'')+')':'Увійти';
   $('logb').hidden=!edit;$('add').hidden=!edit;
   $('profileView').hidden=!edit;$('bellView').hidden=!edit;
+  $('accountMenuName').textContent=memberNick(me||'');if(!edit)closeAccountMenu();
   $('profileView').classList.toggle('active',viewMode==='profile');
   const overdue=assignments.filter(t=>t.owner===String(me)&&!isPublishedAssignment(t)&&t.state==='У роботі'&&new Date(t.due)<new Date());
   const pending=assignments.filter(t=>t.owner===String(me)&&!isPublishedAssignment(t)&&t.state==='У роботі'&&new Date(t.due).getTime()-Date.now()<=3*86400000);$('bellCount').hidden=!pending.length;
@@ -1087,6 +1099,7 @@ function apply(r){
   render();
 }
 function logout(){
+  closeAccountMenu();
   clearTimeout(viewTransitionTimer);clearTimeout(authTransitionTimer);document.body.classList.remove('motion-leaving','motion-entering');
   pw=null;me=null;edit=false;items=[];tasks=null;assignments=[];myTitles=[];setView('home');chaps=new Map();
   try{sessionStorage.removeItem('pw');sessionStorage.removeItem('u');sessionStorage.removeItem(VIEW_KEY)}catch(_){}
