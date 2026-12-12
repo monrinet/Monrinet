@@ -457,6 +457,21 @@ body.profile-mode .tools select{flex:1 1 190px}
  body:not(.profile-mode):not(.guest-mode) .tools #add{grid-column:1/-1;width:100%;flex-basis:100%}
 }
 @media(max-width:380px){.page-head{gap:6px}.head-actions{gap:4px}.page-head h1{font-size:1.22rem}.head-actions .theme-toggle{width:34px;height:34px;min-width:34px;min-height:34px;padding:6px}}
+
+/* Особистий журнал завдань: інтерактивні лічильники, без змін історії в таблиці */
+.profile-summary>button.profile-stat-clickable,.profile-summary>div.profile-stat-static{min-width:0;padding:14px 16px;border:1px solid #9995;border-radius:13px;text-align:left;background:transparent;color:inherit;font:inherit;box-sizing:border-box}
+.profile-summary>button.profile-stat-clickable{cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.profile-summary>button.profile-stat-clickable:hover,.profile-summary>button.profile-stat-clickable:focus-visible{background:#a98caa18;border-color:#b89ab5;transform:translateY(-2px)}
+.profile-summary>button strong,.profile-summary>div strong{display:block;font-size:clamp(1.15rem,2.4vw,1.8rem);line-height:1.3}
+.profile-summary>button span,.profile-summary>div span{font-size:clamp(.65rem,1.2vw,.95rem);overflow-wrap:anywhere}
+.task-history-dialog{width:min(920px,95vw);max-height:85dvh;padding:clamp(14px,3vw,26px)}
+.task-history-dialog::backdrop{background:#0009}
+.task-history-content{max-height:55dvh;overflow:auto;overscroll-behavior:contain}
+.task-history-table{width:100%;border-collapse:collapse;min-width:560px}
+.task-history-table th,.task-history-table td{padding:12px 10px;text-align:left;border-bottom:1px solid #9994;vertical-align:top;overflow-wrap:anywhere}
+.task-history-table th{position:sticky;top:0;background:var(--card);z-index:1}
+@media(max-width:640px){.profile-summary>button.profile-stat-clickable,.profile-summary>div.profile-stat-static{padding:9px 5px;text-align:center}.task-history-dialog{width:96vw;padding:12px}.task-history-content{max-height:62dvh}}
+@media(prefers-reduced-motion:reduce){.profile-summary>button.profile-stat-clickable{transition:none}}
 </style>
 </head>
 <body class="guest-mode">
@@ -516,6 +531,13 @@ body.profile-mode .tools select{flex:1 1 190px}
   </div>
   <div id="lg"></div>
   <div class="row log-footer"><button type="button" id="lc">Закрити</button></div>
+</dialog>
+
+<dialog id="taskHistoryDialog" class="task-history-dialog" aria-labelledby="taskHistoryTitle">
+  <h2 id="taskHistoryTitle">Історія завдань</h2>
+  <p id="taskHistorySubtitle" class="profile-note"></p>
+  <div id="taskHistoryContent" class="task-history-content"></div>
+  <div class="row log-footer"><button type="button" id="taskHistoryClose">Закрити</button></div>
 </dialog>
 
 <dialog id="dn">
@@ -919,7 +941,35 @@ function totals(){
 
 function formatDue(value){const d=new Date(value);return Number.isNaN(d.getTime())?'—':d.toLocaleDateString('uk-UA')}
 function isPublishedAssignment(t){const title=items.find(x=>x.n===t.name);return !!title&&Number(t.chapter)<=title.p}
-function myTaskItems(x){return assignments.filter(t=>t.owner===String(me)&&t.name===x.n&&Number(t.chapter)>x.p)}
+function myTaskItems(x){return assignments.filter(t=>t.owner===String(me)&&t.name===x.n&&t.state==='У роботі'&&Number(t.chapter)>x.p)}
+function openTaskHistory(type){
+  const now=new Date(),week=new Date(now.getTime()-7*86400000),month=new Date(now);
+  month.setMonth(month.getMonth()-1);
+  const own=assignments.filter(t=>t.owner===String(me));
+  const completed=own.filter(t=>t.state==='Виконано');
+  const validCompleted=t=>t.completed&&!Number.isNaN(new Date(t.completed).getTime());
+  const list=(type==='all'?completed:type==='week'?completed.filter(t=>validCompleted(t)&&new Date(t.completed)>=week):type==='month'?completed.filter(t=>validCompleted(t)&&new Date(t.completed)>=month):own.filter(t=>t.state==='У роботі'&&!isPublishedAssignment(t)))
+    .sort((a,b)=>new Date(type==='active'?a.due:b.completed||0)-new Date(type==='active'?b.due:a.completed||0));
+  const names={all:'Усього виконано',week:'Виконано за тиждень',month:'Виконано за місяць',active:'Завдання у роботі'};
+  $('taskHistoryTitle').textContent=names[type]||'Мої завдання';
+  $('taskHistorySubtitle').textContent='Особиста історія · '+memberNick(me)+' · '+list.length+' завдань';
+  const content=$('taskHistoryContent');content.replaceChildren();
+  if(!list.length){content.append(el('p',type==='active'?'Зараз немає завдань у роботі.':'За цей період виконаних завдань немає.','profile-note'))}
+  else{
+    const table=el('table',null,'task-history-table'),head=el('tr');
+    ['Тайтл','Розділ','Завдання',type==='active'?'Дедлайн':'Виконано','Стан'].forEach(v=>head.append(el('th',v)));
+    table.append(head);
+    for(const t of list){
+      const tr=el('tr');
+      [t.name,'№'+t.chapter,t.label||t.kind,formatDue(type==='active'?t.due:t.completed),t.state].forEach(v=>tr.append(el('td',v)));
+      table.append(tr);
+    }
+    content.append(table);
+  }
+  $('taskHistoryDialog').showModal();
+}
+$('taskHistoryClose').onclick=()=>$('taskHistoryDialog').close();
+$('taskHistoryDialog').addEventListener('click',e=>{if(e.target===$('taskHistoryDialog'))$('taskHistoryDialog').close()});
 function renderProfileIntro(overdue){
   const root=$('profileIntro');root.replaceChildren();
   const heading=el('h2',viewMode==='alerts'?'Мої сповіщення':'Особистий кабінет · '+memberNick(me));root.append(heading);
@@ -932,8 +982,8 @@ function renderProfileIntro(overdue){
   const now=new Date(),week=new Date(now.getTime()-7*86400000),month=new Date(now);month.setMonth(month.getMonth()-1);
   const own=assignments.filter(t=>t.owner===String(me));
   const activeOwn=own.filter(t=>!isPublishedAssignment(t));
-  const counts=[['Усього виконано',own.filter(t=>t.state==='Виконано').length],['За тиждень',own.filter(t=>t.completed&&new Date(t.completed)>=week).length],['За місяць',own.filter(t=>t.completed&&new Date(t.completed)>=month).length],['У роботі',activeOwn.filter(t=>t.state==='У роботі').length],['Мої тайтли',myTitles.length]];
-  const statsSection=el('section',null,'profile-stats-static');const grid=el('div',null,'profile-summary');for(const [label,num] of counts){const box=el('div');box.append(el('strong',String(num)),el('span',label));grid.append(box)}statsSection.append(grid);root.append(statsSection);
+  const completed=own.filter(t=>t.state==='Виконано');const counts=[['Усього виконано',completed.length,'all'],['За тиждень',completed.filter(t=>t.completed&&new Date(t.completed)>=week).length,'week'],['За місяць',completed.filter(t=>t.completed&&new Date(t.completed)>=month).length,'month'],['У роботі',activeOwn.filter(t=>t.state==='У роботі').length,'active'],['Мої тайтли',myTitles.length,null]];
+  const statsSection=el('section',null,'profile-stats-static');const grid=el('div',null,'profile-summary');for(const [label,num,type] of counts){const box=el(type?'button':'div',null,type?'profile-stat-clickable':'profile-stat-static');if(type){box.type='button';box.setAttribute('aria-label','Переглянути: '+label);box.onclick=()=>openTaskHistory(type)}box.append(el('strong',String(num)),el('span',label));grid.append(box)}statsSection.append(grid);root.append(statsSection);
   root.append(el('p','Тут відображаються лише тайтли, які ви додали до свого кабінету.','profile-note'));
 }
 function myTasksPanel(x){
@@ -968,8 +1018,8 @@ function myTasksPanel(x){
     if(!selected.length)mine.append(el('p','Тут поки немає ваших завдань.','profile-note'));
     for(const t of selected){
       const card=el('div',null,'mytask-card');if(t.state==='У роботі'&&new Date(t.due)<new Date())card.classList.add('overdue');
-      card.append(el('strong',(t.state==='Виконано'?'✓ ':'◷ ')+t.label));
-      card.append(el('p','Розділ '+t.chapter+' · Дедлайн: '+formatDue(t.due)+(t.state==='Виконано'?' · Виконано':new Date(t.due)<new Date()?' · Прострочено':' · У роботі'),'mytask-meta'));
+      card.append(el('strong','◷ '+t.label));
+      card.append(el('p','Розділ '+t.chapter+' · Дедлайн: '+formatDue(t.due)+(new Date(t.due)<new Date()?' · Прострочено':' · У роботі'),'mytask-meta'));
       const actions=el('div',null,'mytask-actions');
       if(t.state!=='Виконано'){
         const done=el('button','✓ Завершити');done.type='button';done.onclick=()=>{if(confirm('Позначити завдання виконаним?'))act({action:'myTask',operation:'complete',id:t.id,value:true},'Завдання виконано')};actions.append(done);
