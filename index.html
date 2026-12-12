@@ -330,11 +330,100 @@ body,article,dialog,input,select,button,details,.bar,td span,td button{
 
 button.clock-inprogress{cursor:pointer}
 button.clock-inprogress:hover{background:#ffcb54!important;transform:translateY(-1px)}
+
+/* Монрінет: єдина геометрія станів і збалансована адаптивна сітка */
+#list{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:start;gap:16px}
+#list>article{min-width:0;height:auto;align-self:start}
+#list>article .info{min-height:0}
+#list>article>details{margin-top:12px}
+#list>article table{table-layout:fixed;width:100%;border-spacing:0}
+#list>article th,#list>article td{min-width:0;vertical-align:middle}
+#list>article td span,#list>article td button{
+  display:flex!important;align-items:center;justify-content:center;
+  width:100%!important;height:32px!important;min-height:32px!important;
+  max-height:32px!important;margin:0!important;padding:0 2px!important;
+  box-sizing:border-box!important;border-radius:8px!important;
+  font-size:1rem!important;line-height:1!important;font-weight:600;
+}
+#list>article td .clock-inprogress{
+  border:1px solid #d5a33b!important;background:#f8df89!important;
+  color:#684600!important;font-weight:700!important;
+}
+#list>article td button.clock-inprogress:hover{background:#ffcb54!important}
+#list>article .nums>*{min-width:0}
+#list>article .nums input,#list>article .nums select{width:100%;min-width:0}
+#list>article .my-tasks-panel,#list>article .mytask-card{min-width:0}
+#list>article .mytask-actions button{margin:0;flex:0 1 auto}
+#list>article .mytask-actions{gap:8px}
+#list>article .available-line{min-width:0}
+#list>article .available-label{overflow-wrap:anywhere}
+#list>article .task-state{min-width:0;overflow-wrap:anywhere}
+@media(max-width:850px){
+  #list{grid-template-columns:minmax(0,1fr);gap:12px}
+  #list>article{padding:clamp(12px,3vw,18px)}
+  #list>article td span,#list>article td button{height:36px!important;min-height:36px!important;max-height:36px!important}
+}
+@media(min-width:851px) and (max-width:1150px){#list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){
+  main{padding-inline:10px}
+  #list>article{border-radius:16px}
+  #list>article table{font-size:.77rem}
+  #list>article th,#list>article td{padding:4px 2px}
+  #list>article .nums{gap:5px}
+  #list>article .nums input,#list>article .nums select{font-size:14px;padding:7px 5px}
+  #list>article .available-line{gap:6px}
+  #list>article .available-line button{padding:8px 10px}
+  #list>article .mytask-actions button{flex:1 1 auto;min-height:40px}
+  .profile-summary{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  .profile-summary>div{min-width:0;padding:9px 3px}
+}
+
+/* Закритий гостьовий екран: адаптивний, без завантаження статистики */
+body.guest-mode main{min-height:100svh;display:flex;flex-direction:column;max-width:100%;padding:clamp(16px,3vw,34px)}
+body.guest-mode .page-head{width:min(100%,1200px);margin:0 auto}
+body.guest-mode #brandHome{font-size:clamp(1.15rem,2.4vw,1.65rem)}
+body.guest-mode #sum,body.guest-mode #all,body.guest-mode #all+ p,body.guest-mode #msg,body.guest-mode .tools,body.guest-mode #profileIntro,body.guest-mode #list,body.guest-mode #notificationPopover{display:none!important}
+#guestScreen{display:none}
+body.guest-mode #guestScreen{display:flex;flex:1;align-items:center;justify-content:center;width:100%;padding:clamp(28px,6vh,70px) 0}
+.guest-wrap{width:min(100%,460px);text-align:center}
+.guest-eyebrow{font-size:.77rem;letter-spacing:.13em;text-transform:uppercase;font-weight:600;color:var(--plum);margin-bottom:13px}
+.guest-wrap h2{font-size:clamp(1.4rem,4.7vw,2.1rem);line-height:1.28;margin:0 0 12px;color:var(--ink)}
+.guest-subtitle{font-size:clamp(.9rem,2.5vw,1rem);line-height:1.6;margin:0 0 25px}
+.guest-login-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,5vw,34px);box-shadow:0 20px 70px #14070e35;text-align:center}
+.guest-lock{display:grid;place-items:center;width:60px;height:60px;border-radius:20px;margin:0 auto 17px;background:color-mix(in srgb,var(--plum) 18%,transparent);color:var(--plum)}
+.guest-lock svg{width:29px;height:29px}
+.guest-login-card h3{font:600 clamp(1.05rem,3vw,1.25rem) Unbounded,sans-serif;margin:0 0 10px}
+.guest-login-card>p{font-size:.91rem;line-height:1.6;margin:0 0 23px}
+#guestForm{text-align:left;display:grid;gap:10px}
+#guestForm label{font-size:.88rem;font-weight:600}
+#guestPassword{width:100%;min-height:48px;padding:12px 14px}
+#guestSubmit{width:100%;min-height:48px;background:var(--plum);border-color:var(--plum);color:var(--on-plum);font-weight:600;margin-top:5px}
+#guestError{min-height:0;margin:0;color:#f2a6a6;font-size:.88rem;text-align:center;overflow-wrap:anywhere}
+#guestError:empty{display:none}
+.guest-note{font-size:.8rem;margin:20px 0 0;opacity:.85}
+.guest-footer{font-size:.8rem;margin:18px 0 0;opacity:.65}
+@media(max-width:480px){body.guest-mode main{padding:16px 14px 22px}body.guest-mode #guestScreen{padding:30px 0}.guest-login-card{border-radius:19px;padding:23px 18px}.guest-subtitle{margin-bottom:20px}}
+@media(max-height:650px){body.guest-mode #guestScreen{padding:20px 0}.guest-wrap h2{margin-bottom:6px}.guest-subtitle{margin-bottom:15px}.guest-login-card{padding:18px}}
 </style>
 </head>
-<body>
+<body class="guest-mode">
 <main>
   <div class="page-head"><h1 id="brandHome" role="button" tabindex="0">Статистика розділів</h1><div class="head-actions"><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Перемкнути тему"></button><button id="bellView" class="theme-toggle header-round" type="button" aria-label="Сповіщення" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="bellCount" class="bell-dot" hidden></span></button><button id="profileView" class="theme-toggle header-round" type="button" aria-label="Особистий кабінет" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg></button></div></div>
+  <section id="guestScreen" aria-label="Вхід для команди">
+  <div class="guest-wrap">
+    <div class="guest-eyebrow">Командний простір</div>
+    <h2>Вітаємо в Монрінеті!</h2>
+    <p class="guest-subtitle">Внутрішній простір команди перекладу</p>
+    <div class="guest-login-card">
+      <div class="guest-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+      <h3>Доступ лише для команди</h3>
+      <p>Статистика, завдання та особистий кабінет доступні тільки авторизованим учасникам.</p>
+      <form id="guestForm"><label for="guestPassword">Пароль учасника</label><input id="guestPassword" type="password" autocomplete="current-password" placeholder="Введіть пароль" required><p id="guestError" role="alert" aria-live="polite"></p><button id="guestSubmit" type="submit">Увійти</button></form>
+      <p class="guest-note">Доступ надається адміністрацією команди</p>
+    </div>
+    <p class="guest-footer">© Монрінет · Командний простір</p>
+  </div>
+</section>
   <p id="sum"></p>
   <div class="bar" id="all"></div>
   <p>Оливкова смуга: викладено. Рожева: перекладено, але ще в запасі.</p>
@@ -461,6 +550,7 @@ const opened=new Set();
 try{pw=sessionStorage.getItem('pw');me=sessionStorage.getItem('u')}catch(e){}
 if(me==='адмін'){pw=null;me=null;try{sessionStorage.removeItem('pw');sessionStorage.removeItem('u')}catch(e){}}
 edit=!!(pw&&me);
+document.body.classList.toggle('guest-mode',!edit);
 // Відновлюємо вибраний екран незалежно від того, коли завершиться перевірка входу.
 viewMode=savedView()==='profile'?'profile':'home';
 
@@ -890,6 +980,8 @@ $('bellView').onclick=e=>{e.stopPropagation();const pop=$('notificationPopover')
 document.addEventListener('click',e=>{const pop=$('notificationPopover');if(!pop.hidden&&!pop.contains(e.target)&&!$('bellView').contains(e.target))pop.hidden=true});
 
 function render(){
+  document.body.classList.toggle('guest-mode',!edit);
+  if(!edit){$('list').replaceChildren();$('profileIntro').replaceChildren();$('notificationPopover').hidden=true;return}
   totals();
   $('fold').hidden=!tasks;
   $('edit').hidden=!API_URL;
@@ -949,7 +1041,7 @@ function apply(r){
   render();
 }
 function logout(){
-  pw=null;me=null;edit=false;tasks=null;assignments=[];myTitles=[];setView('home');chaps=new Map();
+  pw=null;me=null;edit=false;items=[];tasks=null;assignments=[];myTitles=[];setView('home');chaps=new Map();
   try{sessionStorage.removeItem('pw');sessionStorage.removeItem('u');sessionStorage.removeItem(VIEW_KEY)}catch(_){}
   try{localStorage.removeItem(VIEW_KEY)}catch(_){}
   render();
@@ -1021,33 +1113,15 @@ function nums(x){
 }
 
 async function load(first){
+  // Ніколи не запитуємо статистику без підтвердженої авторизації.
+  if(!pw||!me){edit=false;render();return}
   try{
-    if(API_URL){
-      let r;
-      if(pw){
-        r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({key:pw,action:'snapshot'})})).json();
-        if(r.error==='Неправильний пароль'){logout();r={error:'Сесія завершилась, увійдіть знову'}}
-      }else r=await(await fetch(API_URL,{cache:'no-store'})).json();
-      if(r.error&&!r.stats){$('msg').textContent=r.error;r=await(await fetch(API_URL,{cache:'no-store'})).json()}
-      apply(r);
-    }else{
-      if(!CSV_URL){$('msg').textContent='Ще не підключено таблицю: вставте посилання в CSV_URL.';return}
-      const r=await fetch(CSV_URL,{cache:'no-store'});if(!r.ok)throw 0;
-      items=parseStats(csv(await r.text()));render();
-      if(TASKS_GID){
-        try{
-          const t=await fetch(CSV_URL.split('?')[0]+'?gid='+TASKS_GID+'&single=true&output=csv',{cache:'no-store'});
-          if(!t.ok)throw 0;tasks=parseTasks(csv(await t.text()));render();
-        }catch(e){$('msg').textContent='Не вдалося прочитати вкладку «Завдання».'}
-      }
-    }
-    if(first&&!$('msg').textContent.startsWith('Не'))$('msg').textContent='';
-    if(edit&&tasks)autoRun();
-  }catch(e){
-    if(!items.length)$('msg').textContent=API_URL
-      ?'Не вдалося отримати дані від скрипта. Перевірте адресу /exec і доступ «усі».'
-      :'Не вдалося прочитати таблицю. Перевірте, що вона опублікована як CSV.';
-  }
+    const r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({key:pw,action:'snapshot'})})).json();
+    if(r.error){if(r.error==='Неправильний пароль'){logout();$('guestError').textContent='Сесію завершено. Увійдіть знову.';return}throw new Error(r.error)}
+    edit=true;apply(r);
+    $('msg').textContent='';
+    if(tasks)autoRun();
+  }catch(e){$('msg').textContent='Не вдалося завантажити дані. Спробуйте оновити сторінку.';if(first){logout();$('guestError').textContent='Не вдалося перевірити вхід. Спробуйте ще раз.'}}
 }
 
 $('edit').onclick=()=>{
@@ -1063,10 +1137,11 @@ $('fp').onsubmit=async e=>{
     if(r.error)throw new Error(r.error);
     me=String(r.user);
     try{sessionStorage.setItem('pw',pw);sessionStorage.setItem('u',me)}catch(_){}
-    edit=true;viewMode=savedView()==='profile'?'profile':'home';shut($('dp'));render();load();
-  }catch(err){pw=null;$('perr').textContent=err.message||'Помилка зв’язку'}
-  busy(b,false);
+    edit=true;viewMode=savedView()==='profile'?'profile':'home';shut($('dp'));$('guestError').textContent='';$('guestPassword').value='';render();load();
+  }catch(err){pw=null;$('perr').textContent=err.message||'Помилка зв’язку';$('guestError').textContent=$('perr').textContent}
+  busy(b,false);$('guestSubmit').disabled=false;
 };
+$('guestForm').onsubmit=e=>{e.preventDefault();$('guestError').textContent='';$('pw').value=$('guestPassword').value;$('guestSubmit').disabled=true;$('fp').requestSubmit()};
 
 const MEMBER_NICKS=["Кроля", "Руся", "Маша", "Маргарита", "Христя", "Сінко", "Ліза", "Марта", "Аскорбінкі", "Надя", "Тася", "христя.", "Влада", "Соля", "Яна", "Валерія", "Вімун", "Пінгвін", "Ляля", "Ваня", "Таббі", "Лі"];
 const memberNick=id=>/^\d+$/.test(String(id))?(MEMBER_NICKS[Number(id)-1]||'Учасник №'+id):String(id);
