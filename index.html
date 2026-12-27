@@ -18,6 +18,12 @@
 <meta name="twitter:title" content="Монрінет: статистика і звітувашка">
 <meta name="twitter:description" content="Статистика перекладів, завдання команди та прогрес тайтлів.">
 <meta name="twitter:image" content="https://monrinet.github.io/Monrinet/preview.png">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="dns-prefetch" href="https://script.google.com">
+<link rel="dns-prefetch" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&family=Unbounded:wght@600&display=swap">
 <style>
 :root{
@@ -117,30 +123,6 @@ label{display:block;margin:8px 0}
 label input,label select{display:block;width:100%}
 .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 #err,#perr,#lerr{color:var(--stock);min-height:1.2em;margin:4px 0}
-#dl{width:min(1100px,96vw);height:min(820px,92dvh);max-height:92dvh;overflow:hidden;padding:0;flex-direction:column}
-#dl[open]{display:flex}
-#dl>h2{padding:20px 22px 10px;flex-shrink:0}
-#dl #lerr{margin:0 22px;flex-shrink:0}
-#bulk-undo{display:flex;justify-content:flex-start;align-items:end;gap:10px;flex-wrap:wrap;margin:0;padding:12px 22px 16px;flex-shrink:0}
-#bulk-undo[hidden]{display:none}
-#bulk-undo label{margin:0;min-width:200px}
-#bulk-undo select{height:42px;width:100%}
-#bulk-undo button{min-height:42px}
-#lg{flex:1;min-height:0;overflow:auto;padding:0 22px;scrollbar-gutter:stable}
-#lg table{width:100%;min-width:710px;table-layout:fixed;border-collapse:collapse;margin:0;font-size:.82rem}
-#lg th,#lg td{padding:10px 8px;text-align:left;vertical-align:middle;overflow-wrap:anywhere;line-height:1.45}
-#lg th{position:sticky;top:0;background:var(--card);z-index:1;border-bottom:1px solid var(--line)}
-#lg td{border-bottom:1px solid var(--line)}
-#lg th:nth-child(1){width:145px}
-#lg th:nth-child(2){width:75px}
-#lg th:nth-child(3){width:38%}
-#lg th:nth-child(4){width:19%}
-#lg th:nth-child(5){width:155px}
-#lg .undo-action{width:100%;min-height:40px;padding:7px 8px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;font-size:.8rem}
-#lg .undo-action.is-done{opacity:.55;cursor:default;border-style:dashed}
-#dl>.log-footer{margin:0;padding:12px 22px 16px;flex-shrink:0;border-top:1px solid var(--line);background:var(--card)}
-@media(max-width:600px){#dl>h2{padding:20px 14px 12px;font-size:1.5rem}#bulk-undo{padding:10px 14px;align-items:stretch}#bulk-undo label{width:100%}#bulk-undo button{flex:1 1 190px}#lg{padding:0 12px}#dl>.log-footer{padding:10px 14px}}
-
 #toast{
   position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));
   transform:translate(-50%,20px) scale(.96);max-width:min(92vw,520px);
@@ -191,8 +173,8 @@ dialog.closing::backdrop{opacity:0;transition:opacity .16s}
   --plum:#75843e;--stock:#842144;--on-plum:#fffaf0;--deep:#d7dac0;
 }
 body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;transition:opacity .8s var(--ease);background-repeat:no-repeat;background-size:cover}
-body::before{opacity:1;background-image:radial-gradient(ellipse 75% 55% at -8% 7%,#65402e70 0%,transparent 72%),radial-gradient(ellipse 56% 48% at 105% 30%,#8d3c5870 0%,transparent 72%),radial-gradient(ellipse 70% 32% at 90% 105%,#7a624b80 0%,transparent 76%),radial-gradient(ellipse 70% 45% at -15% 96%,#82435488 0%,transparent 75%),linear-gradient(145deg,#46212f,#381924 65%,#4a2630)}
-body::after{opacity:0;background-image:radial-gradient(ellipse 78% 53% at -9% 4%,#b5c99585 0%,transparent 75%),radial-gradient(ellipse 58% 47% at 108% 28%,#e5bcb08c 0%,transparent 74%),radial-gradient(ellipse 72% 38% at 90% 105%,#b3c99888 0%,transparent 78%),radial-gradient(ellipse 70% 43% at -15% 94%,#e7c6b48c 0%,transparent 76%),linear-gradient(145deg,#e6e8d2,#f0ead8 62%,#dce4c5)}
+body::before{opacity:1;background-image:radial-gradient(ellipse 75% 58% at -8% 7%,#65402e70 0%,transparent 74%),radial-gradient(ellipse 72% 52% at 100% 85%,#8d3c5878 0%,transparent 76%),linear-gradient(145deg,#46212f,#381924 65%,#4a2630)}
+body::after{opacity:0;background-image:radial-gradient(ellipse 78% 58% at -9% 4%,#b5c99585 0%,transparent 75%),radial-gradient(ellipse 72% 52% at 100% 82%,#e5bcb08c 0%,transparent 76%),linear-gradient(145deg,#e6e8d2,#f0ead8 62%,#dce4c5)}
 :root[data-theme="light"] body::before{opacity:0}
 :root[data-theme="light"] body::after{opacity:1}
 :root[data-theme="light"] article{box-shadow:0 10px 28px #5b614018}
@@ -218,7 +200,7 @@ body,article,dialog,input,select,button,details,.bar,td span,td button{
 #dl{width:min(1120px,96vw);height:min(760px,88dvh);max-height:88dvh;padding:0;overflow:hidden;flex-direction:column}
 #dl[open]{display:flex}
 #dl>h2{padding:22px 24px 12px;margin:0;flex:none;text-align:center;font-size:clamp(1.55rem,2.4vw,2rem);font-weight:800;line-height:1.2;letter-spacing:-.025em}
-#dl #lerr{min-height:0;margin:0 24px;font-size:.85rem}
+#dl #lerr{min-height:0;margin:0 24px;font-size:.85rem;flex:none}
 #dl #lerr:empty{display:none}
 #bulk-undo{display:grid;grid-template-columns:minmax(210px,250px) minmax(210px,1fr) minmax(210px,1fr);align-items:end;gap:12px;padding:12px 24px 18px;margin:0;flex:none}
 #bulk-undo[hidden]{display:none}
@@ -333,7 +315,8 @@ button.clock-inprogress:hover{background:#ffcb54!important;transform:translateY(
 
 /* Монрінет: єдина геометрія станів і збалансована адаптивна сітка */
 #list{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:stretch;gap:16px}
-#list>article{min-width:0;height:100%;align-self:stretch;box-sizing:border-box}
+#list>article{min-width:0;height:100%;align-self:stretch;box-sizing:border-box;content-visibility:auto;contain-intrinsic-size:auto 320px}
+#list>article[hidden]{display:none!important}
 #list>article .info{min-height:0}
 #list>article>details{margin-top:auto}
 #list>article table{table-layout:fixed;width:100%;border-spacing:0}
@@ -806,6 +789,27 @@ const API_URL='https://script.google.com/macros/s/AKfycbwbynx8CDL9Ikg2Q6VuZaEq7n
 
 let monriRole='', monriTeam=[], monriReports=[], monriNames={}, monriLinked=false;
 let monriApiVer=0, loadInFlight=false, loadSeq=0, lastLoadAt=0, lastSnapshotSig='';
+let serverSig='', hasCachedSnap=false, filterTimer=0;
+const SNAP_KEY='monri-snap-v1', SNAP_USER_FLAG='monri-snap-has-user';
+function saveSnapCache(r){
+  if(!pw||!me||!r||!Array.isArray(r.stats)||r.unchanged)return;
+  try{sessionStorage.setItem(SNAP_KEY,JSON.stringify({u:String(me),savedAt:Date.now(),data:r}))}catch(_){}
+}
+function loadSnapCache(){
+  if(!pw||!me)return null;
+  try{
+    const raw=sessionStorage.getItem(SNAP_KEY);
+    if(!raw)return null;
+    const p=JSON.parse(raw);
+    if(!p||p.u!==String(me)||!p.data||!Array.isArray(p.data.stats))return null;
+    if(Date.now()-(Number(p.savedAt)||0)>6*3600000)return null;
+    return p.data;
+  }catch(_){return null}
+}
+function clearSnapCache(){
+  hasCachedSnap=false;serverSig='';
+  try{sessionStorage.removeItem(SNAP_KEY)}catch(_){}
+}
 const isAdmin=()=>monriRole==='admin';
 const KINDS=['Клін','Переклад','Тайп','Звуки'];
 const ST=['В процесі','Завершено','Покинуто'];
@@ -965,151 +969,172 @@ function schedSummary(x,s){
   return 'Автододавання розділів: '+when+st;
 }
 function schedBox(x){
-  const box=el('div',null,'sched'),wrap=el('details'),w=el('div',null,'nums stat'),s=SCH[x.n];
+  const box=el('div',null,'sched'),wrap=el('details'),s=SCH[x.n];
   wrap.open=schOpen.has(x.n);
-  wrap.ontoggle=()=>{wrap.open?schOpen.add(x.n):schOpen.delete(x.n)};
-  box.append(wrap);
-  const opt=(t,v)=>Object.assign(el('option',t),{value:String(v)});
-  let kept={breakEvery:s?s.breakEvery|0:0,breakWeeks:s&&s.breakWeeks>0?s.breakWeeks:1};
-  const pl=el('label','Періодичність'),ps=el('select');
-  ps.append(opt('—',''),opt('7 днів',7),opt('10 днів',10));
-  ps.value=s?String(s.every):'';
-  const dl=el('label'),dt=el('span'),ds=el('select');
-  dl.append(dt,ds);
-  const fillDay=(ev,cur)=>{
-    ds.replaceChildren(opt('—',''));
-    if(ev===7){dt.textContent='День тижня';DAYS.forEach((d,i)=>ds.append(opt(d,i)))}
-    else if(ev===10){dt.textContent='Число місяця';for(let d=1;d<=10;d++)ds.append(opt(d+', '+(d+10)+', '+(d+20),d))}
-    else dt.textContent='День виходу';
-    ds.value=cur==null?'':String(cur);
-    ds.disabled=!ev;
-  };
-  fillDay(s?s.every:0,s?s.day:null);
-  const note=el('p',null,'sched-note');
-  const hint='Оберіть періодичність і день, і розділи додаватимуться самі.';
-  const today=todayN();
-  if(!s)note.textContent=hint;
-  else if(!live(x))note.textContent=/завершено|покинуто/i.test(x.st)
-    ?'Тайтл завершено або покинуто у нас: розділи не додаються.'
-    :/завершено/i.test(x.o)
-      ?'Оригінал завершено: розділи не додаються.'
-      :'Оригінал на перерві: лічильник на паузі, розділи не додаються.';
-  else{
-    let t=s.since?'Розклад від '+fmtD(s.since)+'. ':'';
-    t+=s.brk&&dnum(s.next)>today
-      ?'Перерва: розділи не додаються до '+fmtD(s.next)+'. Далі розділ №'+nextCh(x)+'.'
-      :'Наступний розділ №'+nextCh(x)+': '+DAYS[wday(dnum(s.next))]+', '+fmtD(s.next)+'.';
-    if(s.breakEvery>1)t+=' До планової перерви: '+Math.max(0,s.breakEvery-(s.run||0))+' розд.';
-    note.textContent=t;
-  }
-  ps.onchange=()=>{
-    if(SCH[x.n]){kept={breakEvery:SCH[x.n].breakEvery|0,breakWeeks:SCH[x.n].breakWeeks>0?SCH[x.n].breakWeeks:1};delete SCH[x.n];saveSch();toast('Оберіть день виходу')}
-    fillDay(+ps.value||0,null);
-    note.textContent=hint;
-  };
-  ds.onchange=()=>{
-    if(ds.value===''){
-      if(SCH[x.n]){delete SCH[x.n];saveSch();toast('Автододавання вимкнено')}
-      note.textContent=hint;return;
+  wrap.append(el('summary',schedSummary(x,s)));
+  let built=false;
+  const buildBody=()=>{
+    if(built)return;
+    built=true;
+    const w=el('div',null,'nums stat');
+    const opt=(t,v)=>Object.assign(el('option',t),{value:String(v)});
+    let kept={breakEvery:s?s.breakEvery|0:0,breakWeeks:s&&s.breakWeeks>0?s.breakWeeks:1};
+    const pl=el('label','Періодичність'),ps=el('select');
+    ps.append(opt('—',''),opt('7 днів',7),opt('10 днів',10));
+    ps.value=s?String(s.every):'';
+    const dl=el('label'),dt=el('span'),ds=el('select');
+    dl.append(dt,ds);
+    const fillDay=(ev,cur)=>{
+      ds.replaceChildren(opt('—',''));
+      if(ev===7){dt.textContent='День тижня';DAYS.forEach((d,i)=>ds.append(opt(d,i)))}
+      else if(ev===10){dt.textContent='Число місяця';for(let d=1;d<=10;d++)ds.append(opt(d+', '+(d+10)+', '+(d+20),d))}
+      else dt.textContent='День виходу';
+      ds.value=cur==null?'':String(cur);
+      ds.disabled=!ev;
+    };
+    fillDay(s?s.every:0,s?s.day:null);
+    const note=el('p',null,'sched-note');
+    const hint='Оберіть періодичність і день, і розділи додаватимуться самі.';
+    const today=todayN();
+    if(!s)note.textContent=hint;
+    else if(!live(x))note.textContent=/завершено|покинуто/i.test(x.st)
+      ?'Тайтл завершено або покинуто у нас: розділи не додаються.'
+      :/завершено/i.test(x.o)
+        ?'Оригінал завершено: розділи не додаються.'
+        :'Оригінал на перерві: лічильник на паузі, розділи не додаються.';
+    else{
+      let t=s.since?'Розклад від '+fmtD(s.since)+'. ':'';
+      t+=s.brk&&dnum(s.next)>today
+        ?'Перерва: розділи не додаються до '+fmtD(s.next)+'. Далі розділ №'+nextCh(x)+'.'
+        :'Наступний розділ №'+nextCh(x)+': '+DAYS[wday(dnum(s.next))]+', '+fmtD(s.next)+'.';
+      if(s.breakEvery>1)t+=' До планової перерви: '+Math.max(0,s.breakEvery-(s.run||0))+' розд.';
+      note.textContent=t;
     }
-    const n={v:2,every:+ps.value,day:+ds.value,since:ymd(new Date()),next:'',run:0,brk:false,...kept};
-    n.next=dstr(nextRel(n,todayN()+1));
-    SCH[x.n]=n;saveSch();toast('Розклад збережено');render();
-  };
-  pl.append(ps);w.append(pl,dl);
-  wrap.append(el('summary',schedSummary(x,s)),w,note);
-  if(!s)return box;
+    ps.onchange=()=>{
+      if(SCH[x.n]){kept={breakEvery:SCH[x.n].breakEvery|0,breakWeeks:SCH[x.n].breakWeeks>0?SCH[x.n].breakWeeks:1};delete SCH[x.n];saveSch();toast('Оберіть день виходу')}
+      fillDay(+ps.value||0,null);
+      note.textContent=hint;
+    };
+    ds.onchange=()=>{
+      if(ds.value===''){
+        if(SCH[x.n]){delete SCH[x.n];saveSch();toast('Автододавання вимкнено')}
+        note.textContent=hint;return;
+      }
+      const n={v:2,every:+ps.value,day:+ds.value,since:ymd(new Date()),next:'',run:0,brk:false,...kept};
+      n.next=dstr(nextRel(n,todayN()+1));
+      SCH[x.n]=n;saveSch();toast('Розклад збережено');render();
+    };
+    pl.append(ps);w.append(pl,dl);
+    wrap.append(w,note);
+    if(!s)return;
 
-  const bw=el('div',null,'nums stat');
-  const bl=el('label','Кожні (розділів)'),bi=el('input');
-  bi.type='number';bi.min='0';bi.max='99';bi.step='1';bi.placeholder='немає';
-  bi.value=s.breakEvery>1?String(s.breakEvery):'';
-  bi.title='Після скількох розділів буде перерва. Порожньо: без планових перерв';
-  const wl=el('label','Тривалість (тижнів)'),wi=el('input');
-  wi.type='number';wi.min='1';wi.max='52';wi.step='1';wi.value=String(s.breakWeeks>0?s.breakWeeks:1);
-  bi.onchange=()=>{
-    const v=bi.value.trim()===''?0:Number(bi.value);
-    if(!Number.isInteger(v)||v<0||v===1||v>99){toast('Вкажіть ціле число від 2 до 99 або залиште порожнім',true);bi.value=s.breakEvery>1?String(s.breakEvery):'';return}
-    s.breakEvery=v;s.run=Math.min(s.run||0,v?v-1:0);saveSch();render();toast(v?'Планову перерву збережено':'Планові перерви вимкнено');
-  };
-  wi.onchange=()=>{
-    const v=Number(wi.value);
-    if(wi.value.trim()===''||!Number.isInteger(v)||v<1||v>52){toast('Тривалість перерви: ціле число тижнів від 1 до 52',true);wi.value=String(s.breakWeeks>0?s.breakWeeks:1);return}
-    s.breakWeeks=v;saveSch();render();toast('Збережено');
-  };
-  bl.append(bi);wl.append(wi);bw.append(bl,wl);
-  wrap.append(el('p','Планова перерва (порожньо: без перерв)','sched-h'),bw);
+    const bw=el('div',null,'nums stat');
+    const bl=el('label','Кожні (розділів)'),bi=el('input');
+    bi.type='number';bi.min='0';bi.max='99';bi.step='1';bi.placeholder='немає';
+    bi.value=s.breakEvery>1?String(s.breakEvery):'';
+    bi.title='Після скількох розділів буде перерва. Порожньо: без планових перерв';
+    const wl=el('label','Тривалість (тижнів)'),wi=el('input');
+    wi.type='number';wi.min='1';wi.max='52';wi.step='1';wi.value=String(s.breakWeeks>0?s.breakWeeks:1);
+    bi.onchange=()=>{
+      const v=bi.value.trim()===''?0:Number(bi.value);
+      if(!Number.isInteger(v)||v<0||v===1||v>99){toast('Вкажіть ціле число від 2 до 99 або залиште порожнім',true);bi.value=s.breakEvery>1?String(s.breakEvery):'';return}
+      s.breakEvery=v;s.run=Math.min(s.run||0,v?v-1:0);saveSch();render();toast(v?'Планову перерву збережено':'Планові перерви вимкнено');
+    };
+    wi.onchange=()=>{
+      const v=Number(wi.value);
+      if(wi.value.trim()===''||!Number.isInteger(v)||v<1||v>52){toast('Тривалість перерви: ціле число тижнів від 1 до 52',true);wi.value=String(s.breakWeeks>0?s.breakWeeks:1);return}
+      s.breakWeeks=v;saveSch();render();toast('Збережено');
+    };
+    bl.append(bi);wl.append(wi);bw.append(bl,wl);
+    wrap.append(el('p','Планова перерва (порожньо: без перерв)','sched-h'),bw);
 
-  const hr=el('div',null,'addch'),hi=el('input'),hb=el('button','⏸ Поставити перерву');
-  hi.type='number';hi.min='1';hi.max='52';hi.step='1';hi.value='1';
-  hi.setAttribute('aria-label','Кількість тижнів перерви');hi.title='Скільки тижнів не додавати розділи';hb.type='button';
-  hb.onclick=()=>{
-    const v=Number(hi.value);
-    if(hi.value.trim()===''||!Number.isInteger(v)||v<1||v>52){toast('Вкажіть ціле число тижнів від 1 до 52',true);return}
-    holdBreak(x,v);toast('Перерва: наступний розділ не раніше '+fmtD(s.next));render();
+    const hr=el('div',null,'addch'),hi=el('input'),hb=el('button','⏸ Поставити перерву');
+    hi.type='number';hi.min='1';hi.max='52';hi.step='1';hi.value='1';
+    hi.setAttribute('aria-label','Кількість тижнів перерви');hi.title='Скільки тижнів не додавати розділи';hb.type='button';
+    hb.onclick=()=>{
+      const v=Number(hi.value);
+      if(hi.value.trim()===''||!Number.isInteger(v)||v<1||v>52){toast('Вкажіть ціле число тижнів від 1 до 52',true);return}
+      holdBreak(x,v);toast('Перерва: наступний розділ не раніше '+fmtD(s.next));render();
+    };
+    hr.append(hi,hb);wrap.append(el('p','Позапланова перерва: на скільки тижнів зупинити','sched-h'),hr);
+    if(s.brk&&dnum(s.next)>today){
+      const cb=el('button','⏵ Зняти перерву','edit-title');cb.type='button';
+      cb.style.marginTop='8px';
+      cb.onclick=()=>{s.next=dstr(nextRel(s,todayN()));s.brk=false;saveSch();render();autoRun()};
+      wrap.append(cb);
+    }
   };
-  hr.append(hi,hb);wrap.append(el('p','Позапланова перерва: на скільки тижнів зупинити','sched-h'),hr);
-  if(s.brk&&dnum(s.next)>today){
-    const cb=el('button','⏵ Зняти перерву','edit-title');cb.type='button';
-    cb.style.marginTop='8px';
-    cb.onclick=()=>{s.next=dstr(nextRel(s,todayN()));s.brk=false;saveSch();render();autoRun()};
-    wrap.append(cb);
-  }
+  wrap._ensureBuilt=buildBody;
+  if(wrap.open)buildBody();
+  wrap.ontoggle=()=>{if(wrap.open)buildBody();wrap.open?schOpen.add(x.n):schOpen.delete(x.n)};
+  box.append(wrap);
   return box;
 }
 
 function todo(x){
   const nums=chapList(x),d=el('details');
   d.open=opened.has(x.n);
+  const kinds=x.sounds?KINDS:KINDS.slice(0,3);
+  let done=0;
+  for(const n of nums){
+    const v=tasks.get(x.n+'|'+n)||[false,false,false,false];
+    for(let i=0;i<kinds.length;i++)if(v[i]||(i===1&&n<=x.tr))done++;
+  }
+  d.append(el('summary',nums.length
+    ?`Наступні розділи: ${nums.length} (завдань зроблено ${done} з ${nums.length*kinds.length})`
+    :'Наступні розділи: немає'));
+  let built=false;
+  const buildBody=()=>{
+    if(built)return;
+    built=true;
+    if(!nums.length){
+      d.append(el('p','У завданнях поки немає невикладених розділів.'));
+      if(edit)d.append(addCh(x));
+      return;
+    }
+    const tb=el('table'),hr=el('tr');
+    hr.append(...['Розділ',...kinds].map(k=>el('th',k)));tb.append(hr);
+    for(const n of nums){
+      const v=[...(tasks.get(x.n+'|'+n)||[false,false,false,false])];
+      if(n<=x.tr)v[1]=true;
+      const r=el('tr');
+      if(newKey===x.n+'|'+n)r.className='new';
+      r.append(el('th',n));
+      v.slice(0,kinds.length).forEach((ok,i)=>{
+        const c=el('td'),lock=i==1&&n<=x.tr,key=x.n+'|'+n+'|'+i;
+        const taken=!ok&&assignments.find(t=>t.name===x.n&&t.chapter===n&&t.kind===KINDS[i]&&t.state==='У роботі');
+        let m;
+        if(taken){
+          m=el('button','◷','clock-inprogress');
+          m.title='У роботі: '+memberNick(taken.owner)+' · до '+formatDue(taken.due);
+          m.type='button';
+          m.onclick=()=>openAssignmentInfo(taken);
+        }else if(edit&&!lock){
+          m=el('button',ok?'✓':'–',ok?'ok':'');m.type='button';m.onclick=()=>toggle(x,n,i,!ok);
+          m.title=KINDS[i]+(ok?': зроблено':': не зроблено');
+        }else{
+          m=el('span',ok?'✓':'–',ok?'ok':'');
+          m.title=KINDS[i]+(ok?': зроблено':': не зроблено');
+        }
+        if(popKey===key)m.classList.add('pop');
+        m.setAttribute('aria-label',m.title);
+        c.append(m);
+        r.append(c);
+      });
+      tb.append(r);
+    }
+    d.append(tb);
+    if(edit)d.append(addCh(x));
+  };
+  d._ensureBuilt=buildBody;
+  if(d.open)buildBody();
   d.ontoggle=()=>{
+    if(d.open)buildBody();
     const was=opened.has(x.n);
-    if(d.open===was)return;            
+    if(d.open===was)return;
     d.open?opened.add(x.n):opened.delete(x.n);
     d.classList.toggle('fresh',d.open);
   };
-  if(!nums.length){
-    d.append(el('summary','Наступні розділи: немає'),
-      el('p','У завданнях поки немає невикладених розділів.'));
-    if(edit)d.append(addCh(x));
-    return d;
-  }
-  let done=0;
-  const tb=el('table'),hr=el('tr');
-  const kinds=x.sounds?KINDS:KINDS.slice(0,3);
-  hr.append(...['Розділ',...kinds].map(k=>el('th',k)));tb.append(hr);
-  for(const n of nums){
-    const v=[...(tasks.get(x.n+'|'+n)||[false,false,false,false])];
-    if(n<=x.tr)v[1]=true;
-    done+=v.slice(0,kinds.length).filter(Boolean).length;
-    const r=el('tr');
-    if(newKey===x.n+'|'+n)r.className='new';
-    r.append(el('th',n));
-    v.slice(0,kinds.length).forEach((ok,i)=>{
-      const c=el('td'),lock=i==1&&n<=x.tr,key=x.n+'|'+n+'|'+i;
-      const taken=!ok&&assignments.find(t=>t.name===x.n&&t.chapter===n&&t.kind===KINDS[i]&&t.state==='У роботі');
-      let m;
-      if(taken){
-        m=el('button','◷','clock-inprogress');
-        m.title='У роботі: '+memberNick(taken.owner)+' · до '+formatDue(taken.due);
-        m.type='button';
-        m.onclick=()=>openAssignmentInfo(taken);
-      }else if(edit&&!lock){
-        m=el('button',ok?'✓':'–',ok?'ok':'');m.type='button';m.onclick=()=>toggle(x,n,i,!ok);
-        m.title=KINDS[i]+(ok?': зроблено':': не зроблено');
-      }else{
-        m=el('span',ok?'✓':'–',ok?'ok':'');
-        m.title=KINDS[i]+(ok?': зроблено':': не зроблено');
-      }
-      if(popKey===key)m.classList.add('pop');
-      m.setAttribute('aria-label',m.title);
-      c.append(m);
-      
-      r.append(c);
-    });
-    tb.append(r);
-  }
-  d.append(el('summary',`Наступні розділи: ${nums.length} (завдань зроблено ${done} з ${nums.length*kinds.length})`),tb);
-  if(edit)d.append(addCh(x));
   return d;
 }
 function addCh(x){
@@ -1547,12 +1572,17 @@ function render(){
   $('profileIntro').hidden=viewMode==='home'||!edit;
   if(edit&&viewMode!=='home')renderProfileIntro(overdue);
   const s=$('s').value,q=$('q').value.toLowerCase();
-  const cards=items.filter(x=>(viewMode!=='profile'||myTitles.includes(x.n))&&x.n.toLowerCase().includes(q))
+  let visIdx=0;
+  const cards=items.filter(x=>viewMode!=='profile'||myTitles.includes(x.n))
     .sort((a,b)=>s=='n'?a.n.localeCompare(b.n,'uk'):(pct(a.tr,a.t)-pct(b.tr,b.t))*(s=='d'?-1:1))
-    .map((x,idx)=>{
+    .map(x=>{
       const a=el('article'),top=el('div',null,'top'),bb=el('div',null,'bar'),l=el('div',null,'links');
+      a.dataset.name=x.n;
+      a.dataset.title=x.n.toLowerCase();
+      const hide=!!(q&&!a.dataset.title.includes(q));
+      a.hidden=hide;
       a.classList.toggle('guest-card',!edit);
-      a.style.setProperty('--i',Math.min(idx,12));
+      if(!hide)a.style.setProperty('--i',Math.min(visIdx++,12));
       top.append(el('h2',x.n),el('span',pct(x.tr,x.t)+'%','pc'));
       bar(bb,x.p,x.tr,x.t);
       for(const [u,n] of [[x.u,'Оригінал'],[x.w,'Наш сайт']])if(u.startsWith('https://')){
@@ -1578,10 +1608,34 @@ function render(){
   if(animList){animList=false;setTimeout(()=>list.classList.remove('anim'),900)}
   popKey=null;newKey=null;
 }
-$('q').oninput=$('s').onchange=()=>{animList=true;render()};
+function filterAndSortCards(){
+  const list=$('list');
+  if(!list.children.length)return;
+  const s=$('s').value,q=$('q').value.toLowerCase();
+  const byName=new Map(items.map(i=>[i.n,i]));
+  const cards=[...list.children];
+  const sorted=[...cards].sort((ca,cb)=>{
+    const a=byName.get(ca.dataset.name),b=byName.get(cb.dataset.name);
+    if(!a||!b)return 0;
+    return s==='n'?a.n.localeCompare(b.n,'uk'):(pct(a.tr,a.t)-pct(b.tr,b.t))*(s==='d'?-1:1);
+  });
+  let orderChanged=false;
+  for(let i=0;i<sorted.length;i++){if(sorted[i]!==cards[i]){orderChanged=true;break}}
+  if(orderChanged)list.append(...sorted);
+  let vis=0;
+  for(const a of sorted){
+    const hide=!!(q&&!a.dataset.title.includes(q));
+    a.hidden=hide;
+    if(!hide)a.style.setProperty('--i',Math.min(vis++,12));
+  }
+}
+$('q').oninput=()=>{clearTimeout(filterTimer);filterTimer=setTimeout(filterAndSortCards,80)};
+$('s').onchange=()=>{clearTimeout(filterTimer);filterAndSortCards()};
 $('fold').onclick=()=>{
-  const all=[...document.querySelectorAll('#list details')],open=!all.every(d=>d.open);
-  all.forEach(d=>d.open=open);
+  const all=[...document.querySelectorAll('#list>article:not([hidden]) details')];
+  if(!all.length)return;
+  const open=!all.every(d=>d.open);
+  all.forEach(d=>{if(open&&d._ensureBuilt)d._ensureBuilt();d.open=open});
   $('fold').textContent=open?'Згорнути всі завдання':'Розгорнути всі завдання';
 };
 
@@ -1626,8 +1680,13 @@ function snapshotSig(r){
 function apply(r,opts){
   if(r.error)throw new Error(r.error);
   if(r.ver)monriApiVer=Number(r.ver)||monriApiVer;
+  if(r.user!=null){try{localStorage.setItem(SNAP_USER_FLAG,'1')}catch(_){}}
+  if(typeof r.sig==='string'&&r.sig)serverSig=r.sig;
   const sig=snapshotSig(r);
-  if(opts&&opts.skipIfSame&&edit&&sig===lastSnapshotSig)return false;
+  if(opts&&opts.skipIfSame&&edit&&sig===lastSnapshotSig){
+    if(!(opts&&opts.skipPersist))saveSnapCache(r);
+    return false;
+  }
   lastSnapshotSig=sig;
   monriRole=r.role||'';monriTeam=r.team||[];monriReports=r.reports||[];monriNames=r.memberNames||{};monriLinked=!!r.telegramLinked;
   items=parseStats(r.stats);
@@ -1636,6 +1695,7 @@ function apply(r,opts){
   const nextReminders=Array.isArray(r.taskReminders)?r.taskReminders:[];
   detectNewReminders(nextReminders);taskReminders=nextReminders;sentTaskReminders=Array.isArray(r.sentTaskReminders)?r.sentTaskReminders:[];assignments=Array.isArray(r.assignments)?r.assignments:[];myTitles=Array.isArray(r.myTitles)?r.myTitles:[];
   if(!tasks)chaps=new Map();
+  if(!(opts&&opts.skipPersist))saveSnapCache(r);
   if(edit&&!$('notificationPopover').hidden)renderNotifications();
   if(typeof undoUserSelect!=='undefined'&&isAdmin())monriUndoUsers();
   render();
@@ -1643,7 +1703,7 @@ function apply(r,opts){
 }
 function logout(){
   monriRole="";monriTeam=[];monriReports=[];monriNames={};monriLinked=false;
-  monriApiVer=0;loadInFlight=false;loadSeq++;lastLoadAt=0;lastSnapshotSig="";
+  monriApiVer=0;loadInFlight=false;loadSeq++;lastLoadAt=0;lastSnapshotSig="";clearSnapCache();
   hideReminderToast();reminderKnownIds=null;reminderKnownUser=null;adminNotificationTab="received";
   closeAccountMenu();
   clearTimeout(viewTransitionTimer);clearTimeout(authTransitionTimer);document.body.classList.remove('motion-leaving','motion-entering');
@@ -1724,20 +1784,36 @@ async function load(first,force=false){
   if(!first&&!force&&(loadInFlight||pending>0))return;
   const seq=++loadSeq;
   loadInFlight=true;
+  const body={key:pw,action:'snapshot'};
+  if(!force&&edit&&serverSig)body.sinceSig=serverSig;
   try{
-    const r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({key:pw,action:'snapshot'})})).json();
+    const r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify(body)})).json();
     if(seq!==loadSeq||(!first&&!force&&pending>0))return;
     if(r.error){if(r.error==='Неправильний пароль'){logout();$('guestError').textContent='Сесію завершено. Увійдіть знову.';return}throw new Error(r.error)}
+    if(r.unchanged&&edit){
+      if(r.ver)monriApiVer=Number(r.ver)||monriApiVer;
+      if(typeof r.sig==='string'&&r.sig)serverSig=r.sig;
+      if(r.user!=null){try{localStorage.setItem(SNAP_USER_FLAG,'1')}catch(_){}}
+      if(typeof undoUserSelect!=='undefined'&&isAdmin())monriUndoUsers();
+      lastLoadAt=Date.now();
+      $('msg').textContent='';
+      if(tasks)autoRun();
+      return;
+    }
     const wasEdit=edit;
     edit=true;
-    apply(r,{skipIfSame:!first&&!force&&wasEdit});
+    apply(r,{skipIfSame:!force&&wasEdit});
     lastLoadAt=Date.now();
     $('msg').textContent='';
     if(tasks)autoRun();
   }catch(e){
     if(seq!==loadSeq)return;
-    $('msg').textContent='Не вдалося завантажити дані. Спробуйте оновити сторінку.';
-    if(first){logout();$('guestError').textContent='Не вдалося перевірити вхід. Спробуйте ще раз.'}
+    if(first&&hasCachedSnap){
+      $('msg').textContent='Не вдалося оновити дані (показано збережену копію).';
+    }else{
+      $('msg').textContent='Не вдалося завантажити дані. Спробуйте оновити сторінку.';
+      if(first){logout();$('guestError').textContent='Не вдалося перевірити вхід. Спробуйте ще раз.'}
+    }
   }finally{
     if(seq===loadSeq)loadInFlight=false;
   }
@@ -1751,23 +1827,39 @@ $('pc').onclick=()=>shut($('dp'));
 $('fp').onsubmit=async e=>{
   e.preventDefault();pw=$('pw').value;$('perr').textContent='Перевіряю…';
   const b=$('save');busy(b,true);
+  loadSeq++;loadInFlight=false;
   try{
-    // Запускаємо check і snapshot паралельно, щоб не чекати подвійний холодний старт Apps Script.
-    const checkP=fetch(API_URL,{method:'POST',body:JSON.stringify({key:pw,action:'check'})}).then(res=>res.json());
-    const snapP=fetch(API_URL,{method:'POST',body:JSON.stringify({key:pw,action:'snapshot'})}).then(res=>res.json());
-    const [r,snapshot]=await Promise.all([checkP,snapP]);
-    if(r.error)throw new Error(r.error);
-    if(snapshot.error)throw new Error(snapshot.error);
-    me=String(r.user);
+    let useSingle=false;
+    try{useSingle=localStorage.getItem(SNAP_USER_FLAG)==='1'}catch(_){}
+    let userId,snapshot;
+    if(useSingle){
+      snapshot=await fetch(API_URL,{method:'POST',body:JSON.stringify({key:pw,action:'snapshot'})}).then(res=>res.json());
+      if(snapshot.error)throw new Error(snapshot.error);
+      if(snapshot.user!=null){
+        userId=String(snapshot.user);
+      }else{
+        try{localStorage.removeItem(SNAP_USER_FLAG)}catch(_){}
+        const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({key:pw,action:'check'})}).then(res=>res.json());
+        if(r.error)throw new Error(r.error);
+        userId=String(r.user);
+      }
+    }else{
+      // Паралельні check + snapshot доки бекенд не почне повертати user у snapshot.
+      const checkP=fetch(API_URL,{method:'POST',body:JSON.stringify({key:pw,action:'check'})}).then(res=>res.json());
+      const snapP=fetch(API_URL,{method:'POST',body:JSON.stringify({key:pw,action:'snapshot'})}).then(res=>res.json());
+      const [r,snap]=await Promise.all([checkP,snapP]);
+      if(r.error)throw new Error(r.error);
+      if(snap.error)throw new Error(snap.error);
+      snapshot=snap;
+      userId=String(snap.user!=null?snap.user:r.user);
+      if(snap.user!=null){try{localStorage.setItem(SNAP_USER_FLAG,'1')}catch(_){}}
+    }
+    me=userId;hasCachedSnap=false;
     try{sessionStorage.setItem('pw',pw);sessionStorage.setItem('u',me)}catch(_){}
     viewMode=savedView()==='profile'?'profile':'home';
     shut($('dp'));
     $('guestError').textContent='';
     $('guestPassword').value='';
-    if(motionEnabled()){
-      document.body.classList.add('motion-leaving');
-      await new Promise(resolve=>setTimeout(resolve,220));
-    }
     edit=true;
     apply(snapshot);
     lastLoadAt=Date.now();
@@ -1896,6 +1988,15 @@ $('fn').onsubmit=e=>{
   act({action:'title',name:n,tag,st:g('st'),o:g('o'),t,tr,p,u:g('u'),w:g('w'),sounds:f.get('sounds')==='on'},'Тайтл додано');
 };
 
+const cachedSnap=loadSnapCache();
+if(cachedSnap){
+  try{
+    hasCachedSnap=true;
+    edit=true;
+    apply(cachedSnap,{skipPersist:true});
+    $('msg').textContent='Оновлюю дані…';
+  }catch(_){clearSnapCache();edit=!!(pw&&me);}
+}
 load(true);
 function canPoll(){
   const tag=document.activeElement?.tagName||'';
