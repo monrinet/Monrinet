@@ -805,6 +805,7 @@ const TASKS_GID='';
 const API_URL='https://script.google.com/macros/s/AKfycbwbynx8CDL9Ikg2Q6VuZaEq7nE0llvD4u1QNuG7fmfg-tx3JzrOlokb8IXIuKjhP9Nv/exec';
 
 let monriRole='', monriTeam=[], monriReports=[], monriNames={}, monriLinked=false;
+let monriApiVer=0, loadInFlight=false, loadSeq=0, lastLoadAt=0, lastSnapshotSig='';
 const isAdmin=()=>monriRole==='admin';
 const KINDS=['Клін','Переклад','Тайп','Звуки'];
 const ST=['В процесі','Завершено','Покинуто'];
@@ -1615,8 +1616,19 @@ function detectNewReminders(next){
   }
   reminderKnownIds=ids;
 }
-function apply(r){
+function snapshotSig(r){
+  return JSON.stringify([
+    r.ver||0,r.role||'',r.telegramLinked?1:0,r.stats||null,r.tasks||null,
+    r.team||[],r.reports||[],r.memberNames||{},r.titleTags||{},
+    r.taskReminders||[],r.sentTaskReminders||[],r.assignments||[],r.myTitles||[]
+  ]);
+}
+function apply(r,opts){
   if(r.error)throw new Error(r.error);
+  if(r.ver)monriApiVer=Number(r.ver)||monriApiVer;
+  const sig=snapshotSig(r);
+  if(opts&&opts.skipIfSame&&edit&&sig===lastSnapshotSig)return false;
+  lastSnapshotSig=sig;
   monriRole=r.role||'';monriTeam=r.team||[];monriReports=r.reports||[];monriNames=r.memberNames||{};monriLinked=!!r.telegramLinked;
   items=parseStats(r.stats);
   monriTitleTags=r.titleTags||{};
@@ -1627,9 +1639,11 @@ function apply(r){
   if(edit&&!$('notificationPopover').hidden)renderNotifications();
   if(typeof undoUserSelect!=='undefined'&&isAdmin())monriUndoUsers();
   render();
+  return true;
 }
 function logout(){
   monriRole="";monriTeam=[];monriReports=[];monriNames={};monriLinked=false;
+  monriApiVer=0;loadInFlight=false;loadSeq++;lastLoadAt=0;lastSnapshotSig="";
   hideReminderToast();reminderKnownIds=null;reminderKnownUser=null;adminNotificationTab="received";
   closeAccountMenu();
   clearTimeout(viewTransitionTimer);clearTimeout(authTransitionTimer);document.body.classList.remove('motion-leaving','motion-entering');
@@ -1657,7 +1671,7 @@ function act(b,ok){
   return send(b).then(r=>{if(r.stats)apply(r);if(ok)toast(ok)}).catch(e=>{
     if(e.message==='Неправильний пароль')logout();
     const m='Не збережено: '+(e.message||'помилка зв’язку');
-    $('msg').textContent=m;toast(m,true);load();
+    $('msg').textContent=m;toast(m,true);load(false,true);
   });
 }
 
@@ -1704,16 +1718,29 @@ function nums(x){
   return w;
 }
 
-async function load(first){
+async function load(first,force=false){
   // Ніколи не запитуємо статистику без підтвердженої авторизації.
   if(!pw||!me){edit=false;render();return}
+  if(!first&&!force&&(loadInFlight||pending>0))return;
+  const seq=++loadSeq;
+  loadInFlight=true;
   try{
     const r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({key:pw,action:'snapshot'})})).json();
+    if(seq!==loadSeq||(!first&&!force&&pending>0))return;
     if(r.error){if(r.error==='Неправильний пароль'){logout();$('guestError').textContent='Сесію завершено. Увійдіть знову.';return}throw new Error(r.error)}
-    edit=true;apply(r);
+    const wasEdit=edit;
+    edit=true;
+    apply(r,{skipIfSame:!first&&!force&&wasEdit});
+    lastLoadAt=Date.now();
     $('msg').textContent='';
     if(tasks)autoRun();
-  }catch(e){$('msg').textContent='Не вдалося завантажити дані. Спробуйте оновити сторінку.';if(first){logout();$('guestError').textContent='Не вдалося перевірити вхід. Спробуйте ще раз.'}}
+  }catch(e){
+    if(seq!==loadSeq)return;
+    $('msg').textContent='Не вдалося завантажити дані. Спробуйте оновити сторінку.';
+    if(first){logout();$('guestError').textContent='Не вдалося перевірити вхід. Спробуйте ще раз.'}
+  }finally{
+    if(seq===loadSeq)loadInFlight=false;
+  }
 }
 
 $('edit').onclick=()=>{
@@ -1725,13 +1752,14 @@ $('fp').onsubmit=async e=>{
   e.preventDefault();pw=$('pw').value;$('perr').textContent='Перевіряю…';
   const b=$('save');busy(b,true);
   try{
-    const r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({key:pw,action:'check'})})).json();
+    // Запускаємо check і snapshot паралельно, щоб не чекати подвійний холодний старт Apps Script.
+    const checkP=fetch(API_URL,{method:'POST',body:JSON.stringify({key:pw,action:'check'})}).then(res=>res.json());
+    const snapP=fetch(API_URL,{method:'POST',body:JSON.stringify({key:pw,action:'snapshot'})}).then(res=>res.json());
+    const [r,snapshot]=await Promise.all([checkP,snapP]);
     if(r.error)throw new Error(r.error);
+    if(snapshot.error)throw new Error(snapshot.error);
     me=String(r.user);
     try{sessionStorage.setItem('pw',pw);sessionStorage.setItem('u',me)}catch(_){}
-    // Спершу отримуємо актуальні дані, не показуючи порожню стару головну.
-    const snapshot=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({key:pw,action:'snapshot'})})).json();
-    if(snapshot.error)throw new Error(snapshot.error);
     viewMode=savedView()==='profile'?'profile':'home';
     shut($('dp'));
     $('guestError').textContent='';
@@ -1742,6 +1770,7 @@ $('fp').onsubmit=async e=>{
     }
     edit=true;
     apply(snapshot);
+    lastLoadAt=Date.now();
     authEnter();
     if(tasks)autoRun();
   }catch(err){pw=null;$('perr').textContent=err.message||'Помилка зв’язку';$('guestError').textContent=$('perr').textContent}
@@ -1849,7 +1878,7 @@ $('fe').onsubmit=async e=>{
     apply(r);
     if(n!==editingTitle&&SCH[editingTitle]){SCH[n]=SCH[editingTitle];delete SCH[editingTitle];saveSch()}
     editingTitle=null;shut($('de'));toast('Тайтл оновлено');
-  }catch(err){$('eerr').textContent=err.message||'Не вдалося зберегти';await load()}
+  }catch(err){$('eerr').textContent=err.message||'Не вдалося зберегти';await load(false,true)}
   finally{b.disabled=false}
 };
 
@@ -1868,15 +1897,37 @@ $('fn').onsubmit=e=>{
 };
 
 load(true);
-setInterval(()=>{
-  if(API_URL&&!pending&&!document.querySelector('dialog[open]')&&document.activeElement.tagName!=='INPUT')load();
-},15000);
+function canPoll(){
+  const tag=document.activeElement?.tagName||'';
+  return API_URL&&edit&&pw&&me&&!document.hidden&&!pending&&!document.querySelector('dialog[open]')&&tag!=='INPUT'&&tag!=='TEXTAREA'&&tag!=='SELECT';
+}
+setInterval(()=>{if(canPoll())load();},30000);
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&Date.now()-lastLoadAt>15000&&canPoll())load();
+});
 
+function monriDialogError(msg){
+  const open=[...document.querySelectorAll('dialog[open]')];
+  const top=open[open.length-1];
+  if(!top){toast(msg,true);return;}
+  let err=top.querySelector('.monri-dialog-err');
+  if(!err){
+    err=el('p',null,'monri-dialog-err');
+    err.setAttribute('role','alert');
+    err.style.cssText='color:var(--stock);margin:0;font-size:.88rem;line-height:1.4;overflow-wrap:anywhere';
+    (top.firstElementChild||top).append(err);
+  }
+  err.textContent=msg;
+}
+function monriClearDialogError(){
+  document.querySelectorAll('dialog[open] .monri-dialog-err').forEach(e=>e.textContent='');
+}
 function monriBtn(label,work,disabled=false){
   const button=el('button',label,'admin-task-entry-button');button.type='button';button.disabled=disabled;
   button.addEventListener('click',async()=>{
+    monriClearDialogError();
     button.disabled=true;
-    try{await work();}catch(e){toast(e.message||'Не вдалося виконати дію',true);}
+    try{await work();}catch(e){monriDialogError(e.message||'Не вдалося виконати дію');}
     finally{button.disabled=disabled;}
   });
   return button;
@@ -1920,7 +1971,7 @@ function monriShowSecret(title,note,value,openLink=false){
 }
 async function monriOpenLink(){
   const r=await send({action:'monriLink'});
-  if(r.linked){await load();return;}
+  if(r.linked){await load(false,true);return;}
   if(!/^https:\/\/t\.me\/[A-Za-z0-9_]+\?start=[a-f0-9]+$/.test(r.url||''))throw Error('Не вдалося створити посилання');
   monriShowSecret('Прив’язати Telegram','Відкрий посилання в Telegram і натисни «Старт». Посилання одноразове й діє 10 хвилин.',r.url,true);
 }
@@ -1929,15 +1980,20 @@ async function monriTeamAction(payload){
   if(r.stats)apply(r);
   monriRenderTeam();
 }
-async function monriOpenTeam(){await load();if(isAdmin())monriRenderTeam();}
+async function monriOpenTeam(){if(!lastLoadAt||Date.now()-lastLoadAt>20000)await load(false,true);if(isAdmin())monriRenderTeam();}
 function monriRenderTeam(){
   if(!isAdmin())return;
   const {d,box}=monriDialog('monriTeamDialog','Команда і запити');
   box.classList.add('monri-admin-shell');
   const grid=el('div',null,'monri-admin-grid'), members=el('section',null,'monri-admin-panel'), requests=el('section',null,'monri-admin-panel');
-  const nick=el('input');nick.placeholder='Нік нової учасниці';nick.maxLength=42;nick.setAttribute('aria-label','Нік нової учасниці');
+  const nick=el('input');nick.placeholder='Нік нової учасниці (без @)';nick.maxLength=42;nick.setAttribute('aria-label','Нік нової учасниці');
   const form=el('form',null,'monri-admin-add');
-  const add=monriBtn('Додати учасницю',()=>{if(!nick.value.trim())throw Error('Введи нік');monriManagedPasswordUI({nick:nick.value.trim()});});
+  const add=monriBtn('Додати учасницю',()=>{
+    const clean=nick.value.trim();
+    if(!clean)throw Error('Введи нік');
+    if(/^[=+@-]|[\u0000-\u001f]/.test(clean))throw Error('Нік не може починатися з @, =, + або -');
+    monriManagedPasswordUI({nick:clean});
+  });
   form.onsubmit=e=>{e.preventDefault();add.click()};
   form.append(nick,add);
   members.append(el('h4','Учасниці · '+monriTeam.length),form);
@@ -1965,7 +2021,7 @@ function monriRenderTeam(){
   }
   requests.append(queue);
   const actions=el('div',null,'monri-admin-controls monri-admin-footer');
-  actions.append(monriBtn('Оновити список',async()=>{await load();if(isAdmin())monriRenderTeam();else d.close();}),monriBtn('Закрити',()=>d.close()));
+  actions.append(monriBtn('Оновити список',async()=>{await load(false,true);if(isAdmin())monriRenderTeam();else d.close();}),monriBtn('Закрити',()=>d.close()));
   grid.append(members,requests);box.append(grid,actions);
 }
 function monriDisableConfirm(a){
@@ -1995,7 +2051,9 @@ function monriPasswordFields(box,label){
   };
 }
 async function monriRequirePasswordVersion(key){
+  if(Number(monriApiVer)>=15)return;
   const r=await send({action:'check',key});
+  if(r.ver)monriApiVer=Number(r.ver)||monriApiVer;
   // unauthenticated release check is handled separately before redeem; check requires authorization.
   if(Number(r.ver)<15||!r.ver)throw Error('Спочатку онови розгортання Apps Script до версії з вибором пароля');
 }
